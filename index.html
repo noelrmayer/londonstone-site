@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <title>London Stone Pub & Kitchen — Darts Foglalás</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c120f;
+      --card: #141e19;
+      --card-elevated: #1b2821;
+      --border: #273a30;
+      --accent: #2d7a53;
+      --accent-bright: #3da36f;
+      --accent-glow: rgba(61, 163, 111, 0.22);
+      --gold: #d4a853;
+      --text: #f3f6f4;
+      --muted: #93a69b;
+      --danger: #e05a5a;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #17271f 0%, var(--bg) 58%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 48px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 12px 6px 20px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(212, 168, 83, 0.14);
+      border: 1px solid rgba(212, 168, 83, 0.35);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .rule-pill {
+      margin-top: 12px;
+      display: inline-block;
+      font-size: 12px;
+      color: #c6d6cd;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+
+    .step-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent-bright);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Horizontal Date Scroller */
+    .date-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .date-strip::-webkit-scrollbar { display: none; }
+
+    .date-chip {
+      flex: 0 0 auto;
+      min-width: 82px;
+      background: var(--card-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      color: var(--text);
+    }
+    .date-chip .dow { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .date-chip .num { font-size: 20px; font-weight: 800; margin: 2px 0; }
+    .date-chip .mon { font-size: 11px; color: var(--muted); }
+    .date-chip.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .date-chip.active .dow, .date-chip.active .mon { color: #e2f5eb; }
+
+    /* Time Grid */
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .time-btn {
+      background: var(--card-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 6px;
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .time-btn .t { font-size: 15px; font-weight: 700; display: block; }
+    .time-btn .avail { font-size: 11px; color: var(--accent-bright); margin-top: 2px; display: block; }
+    .time-btn.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .time-btn.active .avail { color: #fff; }
+    .time-btn.full {
+      opacity: 0.38;
+      cursor: not-allowed;
+      background: #101613;
+    }
+    .time-btn.full .avail { color: var(--danger); }
+
+    /* Board Selector */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .board-btn {
+      background: var(--card-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+    .board-btn .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent-bright);
+    }
+    .board-btn.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .board-btn.active .dot { background: #fff; }
+    .board-btn.taken {
+      opacity: 0.38;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+    .board-btn.taken .dot { background: var(--danger); }
+
+    /* Form Inputs */
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      background: var(--card-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent-bright);
+    }
+
+    .players-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .player-pill {
+      background: var(--card-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 4px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .player-pill.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(45, 122, 83, 0.4);
+      transition: transform 0.12s ease, opacity 0.15s;
+    }
+    .submit-btn:active { transform: scale(0.985); }
+    .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .error-box {
+      background: rgba(224, 90, 90, 0.14);
+      border: 1px solid rgba(224, 90, 90, 0.45);
+      color: #ffb4b4;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* Success Screen */
+    .success-card {
+      text-align: center;
+      padding: 28px 20px;
+      display: none;
+    }
+    .check-circle {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: rgba(61, 163, 111, 0.18);
+      border: 2px solid var(--accent-bright);
+      color: var(--accent-bright);
+      font-size: 28px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .summary-box {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 18px 0;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .summary-box span { color: var(--muted); }
+
+    .loader {
+      text-align: center;
+      padding: 40px 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="badge">🎯 Ingyenes Darts • Dec. 31-ig</div>
+      <h1>London Stone Pub &amp; Kitchen</h1>
+      <p class="subtitle">Kinizsi utca 29. • Kedd, Szerda, Csütörtök (16:00–23:00)</p>
+      <div class="rule-pill">⏱ 1 órás idősávok • 10 perc késés után töröljük</div>
+    </div>
+
+    <div id="loader" class="card loader">Szabad táblák betöltése...</div>
+
+    <div id="bookingForm" style="display:none;">
+      <div class="card">
+        <div class="step-label"><span>1. Válassz napot</span><span id="selectedDateText" style="color:var(--muted);font-weight:500;"></span></div>
+        <div id="dateStrip" class="date-strip"></div>
+      </div>
+
+      <div class="card">
+        <div class="step-label"><span>2. Idősáv (1 óra)</span><span style="color:var(--muted);font-weight:500;">Élő szabad helyek</span></div>
+        <div id="timeGrid" class="time-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="step-label"><span>3. Darts tábla</span><span style="color:var(--muted);font-weight:500;">3 tábla a pincében</span></div>
+        <div id="boardGrid" class="board-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="step-label"><span>4. Adataid</span></div>
+        <div class="field">
+          <label>Név vagy becenév *</label>
+          <input type="text" id="guestName" placeholder="Pl. Kovács Peti" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label>Telefonszám *</label>
+          <input type="tel" id="guestPhone" placeholder="+36 30 123 4567" autocomplete="tel" />
+        </div>
+        <div class="field">
+          <label>Hány fővel jöttök?</label>
+          <div class="players-row" id="playersRow">
+            <div class="player-pill active" data-val="2">1–2 fő</div>
+            <div class="player-pill" data-val="3">3 fő</div>
+            <div class="player-pill" data-val="4">4 fő</div>
+            <div class="player-pill" data-val="6">5+ fő</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="errorBox" class="error-box"></div>
+      <button id="submitBtn" class="submit-btn" onclick="handleSubmit()">Tábla lefoglalása (Ingyenes)</button>
+    </div>
+
+    <div id="successCard" class="card success-card">
+      <div class="check-circle">✓</div>
+      <h2 style="margin:0 0 6px;font-size:21px;">Foglalás rögzítve!</h2>
+      <p style="margin:0;color:var(--muted);font-size:13.5px;">Várunk a Kinizsi utcai pincében! Kérjük érkezz pontosan.</p>
+      <div id="summaryBox" class="summary-box"></div>
+      <button class="submit-btn" onclick="resetForm()">Új foglalás indítása</button>
+    </div>
+
+    <div class="footer">London Stone Pub &amp; Kitchen • 1092 Budapest, Kinizsi u. 29.</div>
+  </div>
+
+  <script>
+    const BOARDS = ['1-es tábla', '2-es tábla', '3-as tábla'];
+    let appState = null;
+    let selectedDate = '';
+    let selectedTime = '';
+    let selectedBoard = 'Mindegy';
+    let selectedPlayers = 2;
+
+    function init() {
+      google.script.run
+        .withSuccessHandler(state => {
+          appState = state;
+          document.getElementById('loader').style.display = 'none';
+          document.getElementById('bookingForm').style.display = 'block';
+          if (state.dates.length > 0) {
+            selectedDate = state.dates[0].label;
+          }
+          renderDates();
+          selectFirstAvailableTime();
+        })
+        .withFailureHandler(err => {
+          document.getElementById('loader').innerText = 'Hiba történt a betöltéskor: ' + err.message;
+        })
+        .getBookingState();
+    }
+
+    function getSlotAvailability(dateLabel, timeLabel) {
+      const key = dateLabel + '|' + timeLabel;
+      const existing = (appState.bookedMap && appState.bookedMap[key]) || [];
+      const takenSpecific = existing.filter(b => BOARDS.includes(b));
+      const flexCount = existing.filter(b => !BOARDS.includes(b)).length;
+      const freeSpecific = BOARDS.filter(b => !takenSpecific.includes(b));
+      const freeCount = Math.max(0, 3 - existing.length);
+      return { freeCount, freeSpecific, flexCount };
+    }
+
+    function renderDates() {
+      const strip = document.getElementById('dateStrip');
+      strip.innerHTML = '';
+      document.getElementById('selectedDateText').innerText = selectedDate;
+
+      appState.dates.forEach(d => {
+        const div = document.createElement('div');
+        div.className = 'date-chip' + (d.label === selectedDate ? ' active' : '');
+        div.innerHTML = `
+          <div class="dow">${d.shortDay.slice(0, 3)}</div>
+          <div class="num">${d.dayNum}</div>
+          <div class="mon">DEC</div>
+        `;
+        div.onclick = () => {
+          selectedDate = d.label;
+          renderDates();
+          selectFirstAvailableTime();
+        };
+        strip.appendChild(div);
+      });
+    }
+
+    function selectFirstAvailableTime() {
+      const firstOpen = appState.times.find(t => getSlotAvailability(selectedDate, t).freeCount > 0);
+      selectedTime = firstOpen || appState.times[0];
+      renderTimes();
+      renderBoards();
+    }
+
+    function renderTimes() {
+      const grid = document.getElementById('timeGrid');
+      grid.innerHTML = '';
+
+      appState.times.forEach(t => {
+        const { freeCount } = getSlotAvailability(selectedDate, t);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'time-btn' + (t === selectedTime ? ' active' : '') + (freeCount === 0 ? ' full' : '');
+        btn.disabled = freeCount === 0;
+        btn.innerHTML = `
+          <span class="t">${t}</span>
+          <span class="avail">${freeCount === 0 ? 'Betelt' : freeCount + ' szabad'}</span>
+        `;
+        btn.onclick = () => {
+          selectedTime = t;
+          renderTimes();
+          renderBoards();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderBoards() {
+      const grid = document.getElementById('boardGrid');
+      grid.innerHTML = '';
+      const { freeCount, freeSpecific, flexCount } = getSlotAvailability(selectedDate, selectedTime);
+      const canChooseSpecific = (freeSpecific.length - 1) >= flexCount;
+
+      const options = ['Mindegy', ...BOARDS];
+      if (selectedBoard !== 'Mindegy' && (!freeSpecific.includes(selectedBoard) || !canChooseSpecific)) {
+        selectedBoard = 'Mindegy';
+      }
+
+      options.forEach(b => {
+        const isAvailable = freeCount > 0 && (b === 'Mindegy' || (freeSpecific.includes(b) && canChooseSpecific));
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'board-btn' + (selectedBoard === b && isAvailable ? ' active' : '') + (!isAvailable ? ' taken' : '');
+        btn.disabled = !isAvailable;
+        btn.innerHTML = `<span>${b === 'Mindegy' ? 'Mindegy (első szabad)' : b}</span><span class="dot"></span>`;
+        btn.onclick = () => {
+          selectedBoard = b;
+          renderBoards();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    document.querySelectorAll('.player-pill').forEach(pill => {
+      pill.onclick = () => {
+        document.querySelectorAll('.player-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        selectedPlayers = parseInt(pill.dataset.val, 10);
+      };
+    });
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      box.innerText = msg;
+      box.style.display = 'block';
+    }
+
+    function handleSubmit() {
+      document.getElementById('errorBox').style.display = 'none';
+      const name = document.getElementById('guestName').value.trim();
+      const phone = document.getElementById('guestPhone').value.trim();
+
+      if (!name) return showError('Add meg a neved vagy beceneved!');
+      if (!phone) return showError('Add meg a telefonszámod, hogy elérjünk ha késnél!');
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerText = 'Foglalás ellenőrzése...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.innerText = 'Tábla lefoglalása (Ingyenes)';
+          if (!res.ok) {
+            showError(res.error);
+            // Refresh live state in case someone just took the slot
+            google.script.run.withSuccessHandler(s => { appState = s; renderTimes(); renderBoards(); }).getBookingState();
+            return;
+          }
+          document.getElementById('bookingForm').style.display = 'none';
+          document.getElementById('successCard').style.display = 'block';
+          document.getElementById('summaryBox').innerHTML = `
+            <div><span>Név:</span> <strong>${res.booking.name}</strong></div>
+            <div><span>Dátum:</span> <strong>${res.booking.date}</strong></div>
+            <div><span>Idősáv:</span> <strong>${res.booking.time} – ${parseInt(res.booking.time)+1}:00</strong></div>
+            <div><span>Kijelölt tábla:</span> <strong>${res.booking.board}</strong></div>
+            <div><span>Létszám:</span> <strong>${res.booking.players} fő</strong></div>
+          `;
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerText = 'Tábla lefoglalása (Ingyenes)';
+          showError('Hálózati hiba: ' + err.message);
+        })
+        .submitBooking({
+          name,
+          phone,
+          date: selectedDate,
+          time: selectedTime,
+          players: selectedPlayers,
+          board: selectedBoard
+        });
+    }
+
+    function resetForm() {
+      document.getElementById('successCard').style.display = 'none';
+      document.getElementById('loader').style.display = 'block';
+      init();
+    }
+
+    init();
+  </script>
+</body>
+</html>
