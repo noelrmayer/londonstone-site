@@ -102,15 +102,53 @@
       align-items: center;
     }
 
-    /* Horizontal Date Scroller */
     .date-strip {
       display: flex;
-      gap: 8px;
+     flex-direction: row;
+      gap: 10px;
       overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
+     overflow-y: hidden;
+     padding-bottom: 8px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
     }
-    .date-strip::-webkit-scrollbar { display: none; }
+
+    .date-card {
+      flex: 0 0 auto; /* Keeps each day pill from squishing */
+    }
+
+/* Optional subtle scrollbar styling */
+    .date-strip::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .date-strip::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }.date-strip {
+     display: flex;
+      flex-direction: row;
+      gap: 10px;
+      overflow-x: auto;
+     overflow-y: hidden;
+     padding-bottom: 8px;
+      scroll-behavior: smooth;
+     -webkit-overflow-scrolling: touch;
+    }
+
+   .date-card {
+     flex: 0 0 auto; /* Keeps each day pill from squishing */
+    }
+
+  /* Optional subtle scrollbar styling */
+    .date-strip::-webkit-scrollbar {
+     height: 6px;
+      }
+
+   .date-strip::-webkit-scrollbar-thumb {
+     background: rgba(255, 255, 255, 0.22);
+     border-radius: 999px;
+    }
 
     .date-chip {
       flex: 0 0 auto;
@@ -567,6 +605,15 @@
     }
 
     init();
+    const dateStrip = document.querySelector('.date-strip');
+if (dateStrip) {
+  dateStrip.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      dateStrip.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+}
   </script>
 </body>
 </html>
