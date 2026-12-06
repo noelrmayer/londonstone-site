@@ -111,27 +111,36 @@
 
     .links {
       display: flex;
-      gap: 10px;
-      margin-top: 6px;
-      width: 100%;
+      gap: 14px;
+      margin-top: 8px;
       justify-content: center;
     }
 
-    .links a {
-      flex: 1;
-      max-width: 145px;
-      padding: 11px 14px;
-      border-radius: 999px;
-      text-decoration: none;
-      font-size: 13.5px;
-      font-weight: 600;
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       color: var(--text);
-      background: rgba(12, 24, 18, 0.75);
+      background: rgba(12, 24, 18, 0.78);
       border: 1px solid var(--gold-soft);
+      text-decoration: none;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
     }
 
-    .links a:hover {
+    .icon-btn:hover {
+      transform: translateY(-2px);
       border-color: var(--gold);
+      background: rgba(212, 168, 83, 0.18);
+      color: var(--gold);
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
     }
 
     .darts-pill {
@@ -170,6 +179,7 @@
 </head>
 <body>
   <main class="split">
+    <!-- LEFT: London Stone Pub -->
     <section class="side left">
       <div class="photo"></div>
       <div class="fade"></div>
@@ -178,12 +188,17 @@
         <div class="title" style="display:none;">London Stone</div>
         <p class="sub">London Stone Pub • Budapest</p>
         <div class="links">
-          <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">Facebook</a>
-          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a class="icon-btn" href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+            <svg viewBox="0 0 24 24" role="img" aria-label="Facebook"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V22h3.3z"/></svg>
+          </a>
+          <a class="icon-btn" href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+            <svg viewBox="0 0 24 24" role="img" aria-label="Instagram"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+          </a>
         </div>
       </div>
     </section>
 
+    <!-- RIGHT: LSP 2 (Kinizsi u. 29) -->
     <section class="side right">
       <div class="photo"></div>
       <div class="fade"></div>
@@ -192,8 +207,12 @@
         <div class="title" style="display:none;">LSP 2</div>
         <p class="sub">Kinizsi utca 29 • IX. kerület</p>
         <div class="links">
-          <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">Facebook</a>
-          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a class="icon-btn" href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+            <svg viewBox="0 0 24 24" role="img" aria-label="Facebook"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V22h3.3z"/></svg>
+          </a>
+          <a class="icon-btn" href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+            <svg viewBox="0 0 24 24" role="img" aria-label="Instagram"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+          </a>
         </div>
       </div>
     </section>
