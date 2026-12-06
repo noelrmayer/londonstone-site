@@ -12,7 +12,9 @@
       --green: #13261d;
       --green-dark: #0c1812;
       --gold: #d4a853;
+      --gold-soft: rgba(212, 168, 83, 0.45);
       --text: #f4f7f5;
+      --muted: #c2d1c8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,7 +32,7 @@
       justify-content: space-between;
       padding: 14px 24px;
       background: var(--green);
-      border-bottom: 1px solid rgba(212, 168, 83, 0.35);
+      border-bottom: 1px solid var(--gold-soft);
     }
 
     .brand {
@@ -50,36 +52,45 @@
     }
 
     .wrap {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 12px 12px 48px;
+      min-height: calc(100vh - 60px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+      text-align: center;
     }
 
-    iframe {
+    .card {
+      max-width: 460px;
       width: 100%;
-      height: 1180px;
-      border: none;
-      display: block;
-      background: transparent;
+      padding: 36px 28px;
+      border-radius: 18px;
+      background: var(--green);
+      border: 1px solid var(--gold-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
     }
 
-    @media (max-width: 600px) {
-      iframe { height: 1280px; }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
     }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="/">London Stone Pub &amp; Kitchen</a>
-    <a class="back" href="/">← Főoldal</a>
-  </header>
 
-  <main class="wrap">
-    <iframe
-      src="https://script.google.com/macros/s/AKfycbzsX4-LLo21YJL2ME8g_MKNFmvmngF9HbNsazcadF5Ej86BQNPOB2zY5o1YNMP57w6s/exec"
-      title="London Stone Pub & Kitchen Darts Foglalás"
-      scrolling="yes"
-    ></iframe>
-  </main>
-</body>
-</html>
+    .meta {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .cta {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 24px;
+      border-radius: 999px
