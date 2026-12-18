@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0c271a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>London Stone Pub &amp; Kitchen — Darts Scoreboard</title>
+  <style>
+    /* =====================================================================
+       LONDON STONE PUB & KITCHEN — OFFLINE PUB-KIOSK DARTS SCOREBOARD
+       100% offline: zero external fonts, zero CDNs, zero external scripts.
+       Exact brand colors: #0c271a LSP Green & #cfb467 Gold.
+       ===================================================================== */
+    :root {
+      --bg: #0c271a;
+      --bg-deep: #071910;
+      --surface: #113524;
+      --surface-elev: #16422d;
+      --surface-press: #1d553a;
+      --border: #23583d;
+      --gold: #cfb467;
+      --gold-hover: #e0c982;
+      --gold-soft: rgba(207, 180, 103, 0.38);
+      --gold-dim: rgba(207, 180, 103, 0.14);
+      --gold-glow: rgba(207, 180, 103, 0.36);
+      --text: #f4f7f5;
+      --muted: #a9bdb2;
+      --danger: #e25f5f;
+      --danger-bg: rgba(226, 95, 95, 0.22);
+      --double-bg: #184b36;
+      --triple-bg: #4f3c13;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #143f2a 0%, var(--bg) 52%, var(--bg-deep) 100%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 8px 10px 10px;
+      gap: 8px;
+      position: relative;
+    }
+
+    /* Subtle hairline pub-kiosk frame corner accents */
+    .corner-accent {
+      position: fixed;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0.55;
+    }
+    .corner-tl { top: 4px; left: 4px; border-top: 2px solid var(--gold); border-left: 2px solid var(--gold); }
+    .corner-tr { top: 4px; right: 4px; border-top: 2px solid var(--gold); border-right: 2px solid var(--gold); }
+    .corner-bl { bottom: 4px; left: 4px; border-bottom: 2px solid var(--gold); border-left: 2px solid var(--gold); }
+    .corner-br { bottom: 4px; right: 4px; border-bottom: 2px solid var(--gold); border-right: 2px solid var(--gold); }
+
+    /* ==================== TOP BAR ==================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-deep);
+      border: 1.5px solid var(--gold-soft);
+      border-radius: var(--radius-sm);
+      padding: 6px 14px;
+      min-height: 54px;
+      flex-shrink: 0;
+      gap: 10px;
+      box-shadow: inset 0 1px 0 rgba(207, 180, 103, 0.2), 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand img {
+      max-height: 38px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-fallback {
+      display: none;
+      font-family: var(--font-serif);
+      font-size: clamp(16px, 2vw, 24px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .mode-badge {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      background: var(--gold-dim);
+      border: 1.5px solid var(--gold-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .match-meta-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .input-toggle {
+      display: none;
+      background: var(--surface);
+      border: 1.5px solid var(--gold-soft);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .input-toggle.show {
+      display: flex;
+    }
+
+    .toggle-pill {
+      min-height: 32px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toggle-pill.active {
+      background: var(--gold);
+      color: var(--bg-deep);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-top {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(226, 95, 95, 0.55);
+      background: rgba(226, 95, 95, 0.14);
+      color: #ffc5c5;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-top:active {
+      transform: scale(0.95);
+      filter: brightness(1.12);
+    }
+
+    /* ==================== SCREENS ==================== */
+    .screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==================== SETUP SCREEN ==================== */
+    .setup-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .setup-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px 6px;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .setup-hero img,
+    .setup-hero svg {
+      max-height: 78px;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .setup-hero-fallback {
+      display: none;
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .setup-hero-sub {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.85;
+      margin-top: 32px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 740px) {
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .card-label {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .choice-row {
+      display: grid;
+      gap: 8px;
+    }
+
+    .cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .cols-7 { grid-template-columns: repeat(7, 1fr); }
+
+    .big-choice {
+      min-height: 62px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: inherit;
+      font-size: clamp(16px, 2vw, 22px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease, border-color 0.12s ease, filter 0.08s ease;
+    }
+
+    .big-choice .sub {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .big-choice.compact {
+      min-height: 48px;
+      font-size: 17px;
+    }
+
+    .big-choice.selected {
+      background: linear-gradient(180deg, rgba(207, 180, 103, 0.28), rgba(207, 180, 103, 0.11));
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 14px var(--gold-glow), inset 0 -2px 0 rgba(207, 180, 103, 0.35);
+    }
+
+    .big-choice.selected .sub {
+      color: var(--text);
+    }
+
+    .big-choice:active {
+      transform: translateY(2px) scale(0.98);
+      filter: brightness(1.08);
+    }
+
+    .player-names-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .name-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-deep);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 10px;
+      min-height: 46px;
+      gap: 8px;
+    }
+
+    .name-input-wrap:focus-within {
+      border-color: var(--gold);
+    }
+
+    .name-input-wrap span {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .name-input-wrap input {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      user-select: text;
+    }
+
+    .btn-start {
+      flex-shrink: 0;
+      min-height: 68px;
+      width: 100%;
+      border: 2px solid var(--gold-hover);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--gold-hover), var(--gold) 58%, #ae9246);
+      color: var(--bg-deep);
+      font-family: inherit;
+      font-size: clamp(22px, 2.8vw, 30px);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 22px var(--gold-glow), inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-start:active {
+      transform: translateY(2px) scale(0.99);
+      filter: brightness(1.06);
+    }
+
+    /* ==================== SHARED 3-DART TURN TRAY ==================== */
+    .turn-tray {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) 1.35fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .dart-slot {
+      background: var(--bg-deep);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+    }
+
+    .dart-slot.filled {
+      border-color: var(--gold-soft);
+      background: var(--surface-elev);
+    }
+
+    .dart-slot.bust {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .dart-slot-label {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .dart-slot-val {
+      font-size: clamp(18px, 2.2vw, 25px);
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.1;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dart-slot.filled .dart-slot-val {
+      color: var(--gold);
+    }
+
+    .turn-summary {
+      background: var(--bg-deep);
+      border: 2px solid var(--gold-soft);
+      border-radius: var(--radius-sm);
+      padding: 5px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      text-align: center;
+    }
+
+    .turn-summary.bust {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .turn-summary-expr {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .turn-summary-total {
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .turn-summary.bust .turn-summary-total {
+      color: #ffb4b4;
+    }
+
+    /* ==================== X01 SCREEN ==================== */
+    .x01-players-strip {
+      display: grid;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .x01-players-strip.p1 { grid-template-columns: 1fr; }
+    .x01-players-strip.p2 { grid-template-columns: repeat(2, 1fr); }
+    .x01-players-strip.p3 { grid-template-columns: repeat(3, 1fr); }
+    .x01-players-strip.p4 { grid-template-columns: repeat(4, 1fr); }
+
+    .p-card {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .p-card.active {
+      background: linear-gradient(180deg, #1b4f35, var(--surface));
+      border-color: var(--gold);
+      box-shadow: 0 0 22px var(--gold-glow), inset 0 0 0 1px rgba(207, 180, 103, 0.3);
+    }
+
+    .p-name {
+      font-size: clamp(13px, 1.5vw, 17px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .p-card.active .p-name {
+      color: var(--gold);
+    }
+
+    .p-score {
+      font-size: clamp(42px, 6.2vw, 72px);
+      font-weight: 900;
+      line-height: 0.96;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      margin: 2px 0;
+    }
+
+    .checkout-hint {
+      min-height: 20px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--bg-deep);
+      background: var(--gold);
+      border-radius: 999px;
+      padding: 2px 10px;
+      margin-bottom: 4px;
+      display: inline-block;
+      box-shadow: 0 0 10px var(--gold-glow);
+    }
+
+    .checkout-hint.empty {
+      visibility: hidden;
+    }
+
+    .p-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .pill {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Multiplier Row */
+    .mult-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mult-btn {
+      min-height: 54px;
+      border-radius: var(--radius-sm);
+      border: 2.5px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: clamp(14px, 1.8vw, 19px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.42);
+      transition: transform 0.08s ease, box-shadow 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    /* Classic Dartboard Multiplier Colors: Black (Single), Red (Double), Green (Treble) */
+    #x01Mult1, #cMult1 {
+      background: linear-gradient(180deg, #1f1f1f 0%, #0a0a0a 100%);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    #x01Mult2, #cMult2 {
+      background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+      border-color: rgba(252, 165, 165, 0.4);
+    }
+
+    #x01Mult3, #cMult3 {
+      background: linear-gradient(180deg, #15803d 0%, #14532d 100%);
+      border-color: rgba(134, 239, 172, 0.4);
+    }
+
+    .mult-btn.active-single {
+      background: linear-gradient(180deg, #2b2b2b 0%, #111111 100%) !important;
+      border-color: var(--gold) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 2px var(--gold), 0 0 18px var(--gold-glow), inset 0 -2px 0 rgba(207, 180, 103, 0.35);
+    }
+
+    .mult-btn.active-double {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%) !important;
+      border-color: var(--gold) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 2px var(--gold), 0 0 20px rgba(220, 38, 38, 0.55), inset 0 -2px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .mult-btn.active-triple {
+      background: linear-gradient(180deg, #16a34a 0%, #166534 100%) !important;
+      border-color: var(--gold) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 2px var(--gold), 0 0 20px rgba(22, 163, 74, 0.55), inset 0 -2px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .mult-btn:active {
+      transform: translateY(2px) scale(0.98);
+      filter: brightness(1.08);
+    }
+
+    /* Dart-by-Dart X01 Input Pad */
+    .x01-dart-pad {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .num-grid-5x4 {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .dart-btn {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface-elev);
+      color: var(--text);
+      font-family: inherit;
+      font-size: clamp(22px, 2.8vw, 32px);
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.38);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dart-btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.96);
+      background: var(--surface-press);
+      border-color: var(--gold);
+      filter: brightness(1.1);
+    }
+
+    .dart-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .dart-btn .btn-prefix {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 1px;
+    }
+
+    .dart-btn.mult-d {
+      background: var(--double-bg);
+      border-color: rgba(110, 231, 168, 0.58);
+    }
+
+    .dart-btn.mult-t {
+      background: var(--triple-bg);
+      border-color: var(--gold-soft);
+    }
+
+    .x01-bottom-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 0.95fr 0.95fr 1.15fr;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      min-height: 56px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: clamp(14px, 1.6vw, 18px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .action-btn span {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.96);
+      filter: brightness(1.1);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .action-btn.bull-btn {
+      border-color: var(--gold-soft);
+      background: #174630;
+      color: var(--gold);
+    }
+
+    .action-btn.miss-btn {
+      border-color: rgba(226, 95, 95, 0.5);
+      background: rgba(226, 95, 95, 0.16);
+      color: #ffc5c5;
+    }
+
+    .action-btn.undo-btn {
+      border-color: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .action-btn.next-btn {
+      background: linear-gradient(135deg, var(--gold-hover), var(--gold) 62%, #ae9246);
+      border-color: var(--gold);
+      color: var(--bg-deep);
+    }
+
+    .action-btn.next-btn span {
+      color: #143322;
+    }
+
+    /* ==================== OPTIONAL X01 TOTAL NUMPAD ==================== */
+    .x01-total-pad {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 10px;
+    }
+
+    .x01-total-pad.active {
+      display: grid;
+    }
+
+    .total-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .total-display {
+      flex: 1;
+      min-height: 82px;
+      background: var(--bg-deep);
+      border: 2.5px solid var(--gold);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .total-display.bust {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .total-display-label {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .total-display-val {
+      font-size: clamp(46px, 6.5vw, 76px);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .total-banner {
+      font-size: 12px;
+      font-weight: 900;
+      color: #ffb8b8;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .btn-quick {
+      min-height: 54px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--gold-soft);
+      background: var(--surface-elev);
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-quick:active {
+      transform: translateY(2px) scale(0.96);
+      filter: brightness(1.1);
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 7px;
+      min-height: 0;
+    }
+
+    .key-btn {
+      min-height: 52px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface-elev);
+      color: var(--text);
+      font-family: inherit;
+      font-size: clamp(26px, 3.6vw, 40px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .key-btn:active {
+      transform: translateY(2px) scale(0.96);
+      background: var(--surface-press);
+      filter: brightness(1.1);
+    }
+
+    .key-btn.clear {
+      background: rgba(226, 95, 95, 0.18);
+      border-color: rgba(226, 95, 95, 0.5);
+      color: #ffc5c5;
+      font-size: 19px;
+    }
+
+    .key-btn.submit {
+      background: linear-gradient(135deg, var(--gold-hover), var(--gold) 65%, #ae9246);
+      border-color: var(--gold);
+      color: var(--bg-deep);
+      font-size: 19px;
+      letter-spacing: 0.06em;
+    }
+
+    /* ==================== CRICKET SCREEN ==================== */
+    .cricket-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .cricket-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1.2fr 1fr;
+      }
+    }
+
+    .cricket-board {
+      min-height: 0;
+      display: grid;
+      gap: 5px;
+      grid-template-rows: auto repeat(7, 1fr) auto;
+    }
+
+    .c-row {
+      display: grid;
+      gap: 5px;
+      min-height: 0;
+    }
+
+    .c-row.p1 { grid-template-columns: 82px 1fr; }
+    .c-row.p2 { grid-template-columns: 82px repeat(2, 1fr); }
+    .c-row.p3 { grid-template-columns: 74px repeat(3, 1fr); }
+    .c-row.p4 { grid-template-columns: 68px repeat(4, 1fr); }
+
+    .c-header-cell {
+      background: var(--bg-deep);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(12px, 1.4vw, 15px);
+      color: var(--muted);
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .c-header-cell.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-dim);
+      box-shadow: 0 0 12px var(--gold-glow);
+    }
+
+    .c-target {
+      background: var(--bg-deep);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(18px, 2.3vw, 26px);
+      font-weight: 900;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .c-target.dead {
+      color: var(--muted);
+      text-decoration: line-through;
+      opacity: 0.4;
+    }
+
+    .c-cell {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+    }
+
+    .c-cell.active-col {
+      border-color: var(--gold-soft);
+      background: #17452e;
+    }
+
+    .c-cell.closed {
+      color: var(--gold);
+      background: rgba(207, 180, 103, 0.14);
+      border-color: var(--gold-soft);
+    }
+
+    .c-cell.dead {
+      opacity: 0.32;
+    }
+
+    .c-pts-label {
+      background: var(--bg-deep);
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+
+    .c-pts-val {
+      background: var(--bg-deep);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(22px, 2.8vw, 34px);
+      font-weight: 900;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .c-pts-val.active-col {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .cricket-pad {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cricket-num-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .cricket-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    /* ==================== MODALS ==================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 14, 9, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border: 2.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 36px var(--gold-glow);
+    }
+
+    .modal-kicker {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: clamp(30px, 4.6vw, 44px);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .modal-sub {
+      font-size: 17px;
+      color: var(--muted);
+      margin-bottom: 22px;
+      line-height: 1.4;
+    }
+
+    .modal-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      min-height: 62px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .modal-btn.gold {
+      background: linear-gradient(135deg, var(--gold-hover), var(--gold) 65%, #ae9246);
+      border-color: var(--gold);
+      color: var(--bg-deep);
+    }
+
+    .modal-btn.danger {
+      background: rgba(226, 95, 95, 0.22);
+      border-color: var(--danger);
+      color: #ffc5c5;
+    }
+  </style>
+</head>
+<body>
+  <div class="corner-accent corner-tl"></div>
+  <div class="corner-accent corner-tr"></div>
+  <div class="corner-accent corner-bl"></div>
+  <div class="corner-accent corner-br"></div>
+
+  <div class="app-shell">
+    <!-- ==================== GAME TOP BAR (HIDDEN ON SETUP) ==================== -->
+    <header id="gameTopbar" class="topbar" style="display:none;">
+      <div class="brand">
+        <img
+          src="logo.png"
+          alt="London Stone Pub & Kitchen"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        />
+        <span class="brand-fallback">London Stone Pub &amp; Kitchen</span>
+      </div>
+
+      <div class="topbar-center">
+        <div id="modeBadge" class="mode-badge">501 • DO</div>
+        <div id="matchMetaBadge" class="match-meta-badge">First to 2 Legs • 1 Set</div>
+        <div id="x01InputToggle" class="input-toggle">
+          <button type="button" class="toggle-pill active" id="pillDart" onclick="setX01InputMode('DART')">Darts</button>
+          <button type="button" class="toggle-pill" id="pillTotal" onclick="setX01InputMode('TOTAL')">Numpad</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn-top" onclick="askNewGame()">New Game</button>
+      </div>
+    </header>
+
+    <!-- ==================== 1. SETUP SCREEN ==================== -->
+    <main id="setupScreen" class="screen active">
+      <div class="setup-scroll">
+        <div class="setup-hero">
+          <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2392 532" width="2392" height="532" role="img" aria-label="London Stone Pub &amp; Kitchen">
+            <path d="M197,3c10.39,7.09,15.89,18.56,18.58,30.61c4.21,34.16-7.54,64.76-28.22,91.51c-4.24,5.17-8.73,10.06-13.36,14.88c-.57,.6-1.14,1.19-1.73,1.81c-6.45,6.73-12.99,13.24-20.33,19c-.57,.45-1.14,.9-1.73,1.36c-2.88,2.21-5.78,4.2-8.92,6.03c-7.39,4.4-11.17,8.35-14.08,16.52c-.32,.86-.65,1.73-.98,2.62c-.72,1.88-1.42,3.77-2.11,5.66c-1.56,4.19-3.19,8.34-4.82,12.51c-1.71,4.39-3.39,8.79-5.08,13.2c-.87,2.27-1.74,4.53-2.62,6.8c-1.28,3.32-2.55,6.64-3.82,9.96c-.4,1.02-.79,2.03-1.2,3.08c-.36,.94-.71,1.87-1.08,2.84c-.31,.82-.63,1.64-.95,2.49C104,246,104,246,105,249c1.85,1.32,1.85,1.32,4.28,2.64c.89,.49,1.79,.98,2.72,1.49c.97,.51,1.94,1.03,2.94,1.56c.99,.53,1.99,1.06,3.01,1.61c39.09,20.7,39.09,20.7,57.55,15.08c5.8-1.92,10.08-4.19,14.5-8.38c.64-.59,1.28-1.18,1.95-1.79c6.81-6.92,10.78-15.6,15.05-24.21c.33,0,.66,0,1,0c-.57,14.43-5.42,28.16-15.31,38.94C183.77,284.15,171.8,286.86,160,287c-17.77-1.06-33.38-7.75-49.44-14.87c-2.48-1.09-4.97-2.18-7.45-3.27C99.4,267.25,95.7,265.63,92,264c-.39,.5-.78,.99-1.18,1.5C80.24,278.35,65.26,284.7,49,287c-3.67,.28-7.32,.33-11,.31c-.92,.02-1.84,.03-2.79,.05c-10.55,.01-20.02-2.75-27.93-9.92C1.66,271.47-.13,265.08-.38,257c.31-9.15,2.65-15.31,9.01-21.99c9.38-7.97,22.43-9.97,34.37-9.01c13.79,1.83,26.34,6.05,38.89,12.08C84,239,84,239,86,239c1.57-7.14,3.13-14.27,4.69-21.41c.73-3.31,1.46-6.63,2.18-9.94c.84-3.81,1.67-7.62,2.51-11.42c.13-.6,.13-.6,.79-3.62c.24-1.1,.48-2.2,.73-3.33c.21-.98,.42-1.95,.64-2.95C98,184,98,184,98,182c-.87,.16-1.73,.32-2.63,.49C80.67,184.73,63.91,184.52,50,179c-1.04-.4-2.07-.8-3.14-1.21C33.75,171.99,24.2,161.81,18,149c-1.62-4.28-2.93-8.55-4-13c-.19-.77-.38-1.53-.58-2.32C10.64,116.02,14.17,98.96,24,84c5.54-7.47,11.87-12.55,20-17c.76-.42,1.53-.85,2.31-1.28C52.07,62.84,57.62,62.24,64,62c-2.77,3.41-5.44,6.55-8.87,9.31C42.06,81.93,34.92,98.65,33,115c-1.44,14.09,3.01,26.92,11.55,38.02c12.25,13.49,30.79,18.64,48.33,19.54c.39,.02,.39,.02,2.37,.13c1.92,.11,3.83,.21,5.75,.31c.12-.73,.24-1.45,.36-2.2c1.79-10.82,3.75-21.61,5.73-32.4c.44-2.37,.87-4.74,1.29-7.1c3.81-21.06,8.04-42.1,14.43-62.55c.33-1.06,.67-2.13,1.01-3.22C131.73,40.78,142.03,16.92,166,4c10.08-4.22,21.02-6.63,31-1ZM169.86,17c-27.47,32.12-30.8,86.42-36.23,126.81c-.09,.63-.09,.63-.51,3.78c-.67,5.18-1.2,10.17-1.12,15.41c33.43-18.67,54.7-45.96,65.31-82.69C202.42,61.74,207.37,35.98,198,18c-3.06-4.02-6.31-6.14-11-8c-6.72-.54-12.29,2.48-17.14,7ZM15.44,247c-2.99,3.92-3.18,7.59-2.89,12.42c1.11,6.33,5.43,9.96,10.45,13.58c8.88,3.59,18.76,3.21,27.69-.06C59.48,269.11,67.91,264.5,75,258c-1.31-3.94-3.62-4.94-7.06-6.87c-.62-.36-1.23-.71-1.87-1.07c-13.76-7.48-37.66-15.73-50.63-3.06Z" fill="#CFB467"/>
+            <path d="M754.6,88.88c31.71-.61,65.54,5.07,90.4,26.12c.81,.68,1.63,1.36,2.46,2.06C866.95,133.9,876.92,155.57,879,181c1.71,24.56-6.93,50.44-23,69c-19.85,22.52-48.07,31.83-77.4,33.68c-6.97,.4-13.91,.36-20.89,.21c-2.26-.05-4.52-.09-6.78-.12c-5.61-.1-11.23-.21-16.84-.32c-5.52-.1-11.04-.2-16.56-.29c-.76-.02-1.52-.03-2.31-.04c-10.73-.19-21.39-.07-32.11,.76c-3.96,.26-6.49,.38-10.21-1.17c-1.9-1.71-1.9-1.71-2.4-4.77c.17-.97,.33-1.94,.5-2.94c3.57-2.38,5.5-2.32,9.75-2.5c5.09-.29,9.46-.79,14.25-2.5c2.36-7.44,2.29-14.65,2.27-22.4c.01-1.45,.01-2.9,.02-4.35c.01-3.91,.01-7.83,.01-11.75c0-3.27,.01-6.55,.01-9.83c.01-7.72,.01-15.45,.01-23.18c-.01-7.96,0-15.92,.02-23.89c.02-6.85,.03-13.7,.02-20.54c0-4.09,0-8.18,.02-12.26c.01-3.84,.01-7.68,0-11.52c-.01-1.41,0-2.81,0-4.22c.02-1.93,.01-3.85-.01-5.77c0-.54,0-.54,0-3.26c-.44-3.56-1.54-5.97-3.37-9.03c-4.31-2.15-9.07-1.06-13.56,.06c-3.78,.92-6.63,.99-10.44-.06c-1-1-1-1-1.44-3.81c.44-3.19,.44-3.19,2.95-5.26c3.86-2.13,7.46-3.19,11.74-3.99c.84-.17,1.68-.33,2.55-.5c22.58-4.04,45.93-4.77,68.8-5.56ZM735,104.75c-2.94,4.78-3.12,9.33-3.13,14.86c0,1.09,0,2.18-.01,3.31c.01,1.18,.01,2.36,.01,3.58c0,1.26,0,2.52,0,3.81c-.01,3.44-.01,6.88,0,10.32c0,3.62,0,7.23-.01,10.85c0,6.07,0,12.15,.01,18.23c.01,6.99,0,13.99,0,20.99c-.01,6.02-.01,12.05,0,18.08c0,3.59,0,7.18-.01,10.77c0,4.01,.01,8.03,.01,12.04c0,1.17,0,2.34-.01,3.55c.07,26.79,.07,26.79,7.58,34.3c12.21,7.44,29.31,5.53,42.77,2.53c10.18-2.61,18.56-6.43,26.79-12.97c.34-.26,.34-.26,2.08-1.58c17.49-14.15,25.91-37.39,28.61-59.06c2.19-23.54-3.13-50.22-18.44-68.85c-2.61-2.99-5.38-5.76-8.25-8.51c-.35-.34-.35-.34-2.12-2.08c-14.95-13.86-34.86-19.11-54.82-19.23c-.77-.01-1.53-.01-2.33-.02c-14.28,.18-14.28,.18-18.73,5.08Z" fill="#CFB467"/>
+            <path d="M1964,114c18.06,15.35,29.49,36.95,32.75,60.44c2.04,26.41-3.37,52.68-20.8,73.3c-.64,.74-1.29,1.49-1.95,2.26c-.26,.34-.26,.34-1.61,2.04c-12.95,16.03-32.92,25.65-52.39,30.96c-1.24,.34-2.47,.68-3.75,1.03c-17.64,4.04-37.77,3.73-55.25-1.03c-1.22-.33-2.44-.66-3.7-1c-14.95-4.51-28.28-12.1-40.3-22c-.77-.61-1.55-1.22-2.35-1.85c-17.69-14.66-29.48-37.09-32.37-59.78c-2.16-25.82,4.51-50.52,21.41-70.56C1844.07,81.71,1916.22,75.95,1964,114Zm-120.32,5.02c-19.18,20.71-23.65,47.52-22.86,74.75c1.19,21,9.23,42.41,23.18,58.23c.72,.82,1.43,1.64,2.17,2.49c10.5,11.29,25.27,19.34,40.83,20.51c.65,.05,.65,.05,3.94,.31c17.72-.27,32.82-9.1,45.06-21.31c9.99-11.19,16.37-24.51,20-39c.23-.87,.45-1.74,.68-2.64c5.65-26.69,.19-56.72-14.5-79.64c-10.32-15.1-25.02-27.67-43.18-31.72c-20.55-3.5-40.74,3.21-55.32,18.02Z" fill="#CFB467"/>
+            <path d="M400.55,114.12c20.32,17.77,31.48,40.05,33.61,66.94c1.53,26.05-7.2,51.28-24.32,70.89C395.58,267.57,377.24,277.48,357,283c-1.24,.34-2.47,.68-3.75,1.03c-30.02,6.86-61.21,.89-87.25-15.03c-4.15-2.83-8.1-5.84-12-9c-.43-.35-.43-.35-2.62-2.12C232.86,242.11,221.22,219.16,219,195c-1.5-25.74,6.4-49.74,23.51-69.16c39.92-44.08,112.02-50.04,158.04-11.72Zm-119.86,4.89c-19.27,20.79-23.87,47.5-22.89,74.87c1.47,23.43,10.55,45.47,27.2,62.12c.36,.36,.36,.36,2.18,2.18c9.91,9.34,23.13,15.79,36.82,16.82c.65,.05,.65,.05,3.94,.31c15.65-.29,30.7-7.28,41.92-18.01c19.85-21.27,26.19-46.52,25.32-75.17c-1.26-21.64-9.72-42.97-24.18-59.13c-.75-.84-1.5-1.69-2.27-2.56c-11.63-12.36-25.99-19.81-43.03-20.53c-17.22,.4-32.86,6.79-45.01,19.1Z" fill="#CFB467"/>
+            <path d="M1083.69,114.25c14.03,12.06,23.68,27.17,29.31,44.75c.32,.97,.64,1.94,.97,2.94c6.02,22.26,2.99,47.47-6.97,68.06c-.44,.92-.88,1.84-1.34,2.79c-11.87,23.26-33.94,39.56-58.22,48.09c-2.47,.74-4.95,1.45-7.44,2.12c-1.16,.32-2.32,.64-3.51,.96c-29.16,6.72-60.46,1.59-86.04-13.69C926.63,255,909.24,232.83,903,205c-4.66-21.75-.23-45.97,11.38-64.81c18.31-27.09,43.35-42.71,74.87-49.94c32.75-6.06,68.83,2.81,94.44,24ZM963,120c-.63,.64-1.26,1.27-1.91,1.93C944.93,139.12,939.89,164.1,940,187c1.02,26.62,10.07,52.65,29.53,71.44c12.19,10.58,27.53,17.49,43.92,16.84c14.77-1.63,26.52-7.47,37.55-17.28c.69-.59,1.37-1.19,2.08-1.8c16.59-15.31,24.06-38.65,25.08-60.64c.62-27.14-6.94-53.05-25.16-73.56c-.31-.35-.31-.35-1.89-2.14c-11.23-11.96-26.57-18.8-42.8-20.17c-17.55,.67-33.21,7.6-45.31,20.31Z" fill="#CFB467"/>
+            <path d="M1135.55,93.45c1.14-.02,2.28-.04,3.45-.06c1.23,0,2.47,.01,3.73,.01c.64-.01,.64-.01,3.84-.03c2.69-.01,5.37-.01,8.05,0c3.43,.01,6.85-.02,10.27-.07c3.28-.04,6.56-.03,9.84-.03c1.23-.01,2.45-.03,3.71-.05c9.51,.1,9.51,.1,13.69,3.58c1.58,1.64,1.58,1.64,2.87,3.2c.6,.69,1.21,1.38,1.83,2.09c.22,.32,.22,.32,1.35,1.91c.27,.37,.27,.37,1.6,2.21c.27,.39,.27,.39,1.66,2.35c1.22,1.7,2.45,3.4,3.68,5.1c.64,.88,1.27,1.76,1.92,2.66c3.25,4.45,6.61,8.81,9.96,13.18c5.11,6.68,10.16,13.4,15.13,20.19c5.66,7.74,11.51,15.34,17.42,22.89c3.43,4.39,6.82,8.81,10.2,13.23c.54,.71,1.08,1.42,1.64,2.15c1.05,1.37,2.1,2.75,3.15,4.12c4.98,6.53,9.99,13.04,15.05,19.51c.63,.8,1.25,1.61,1.9,2.43c1.23,1.57,2.46,3.14,3.69,4.71c.57,.73,1.13,1.46,1.72,2.2c.5,.64,1,1.28,1.52,1.94c1.96,2.65,3.76,5.39,5.58,8.13c.05-15.17,.08-30.34,.1-45.51c.01-7.04,.03-14.08,.05-21.13c.02-6.79,.03-13.59,.04-20.38c0-2.59,.01-5.19,.02-7.78c.02-3.63,.02-7.26,.02-10.89c0-.54,0-.54,.02-3.26c0-.5,0-.5-.01-3.01c0-.86,0-1.71,.01-2.6c-.4-3.9-1.3-6.65-4.33-9.19c-3.85-1.65-7.46-1.98-11.61-2.31c-8.05-.68-8.05-.68-10.31-2.94c-.25-3-.25-3,0-6c2.7-2.7,4.1-2.26,7.87-2.27c1.23-.01,2.46-.02,3.73-.03c1.35,0,2.7,0,4.05,0c1.38,0,2.76-.01,4.14-.01c2.9-.01,5.79-.01,8.69-.01c3.71,.01,7.42-.01,11.13-.03c2.85-.01,5.7-.02,8.55-.01c1.37,0,2.73-.01,4.1-.02c1.91-.01,3.83,0,5.74,.01c1.09,0,2.18,0,3.3,0c2.7,.37,2.7,.37,4.55,1.74C1335,97,1335,97,1335.44,99.5c-.44,2.5-.44,2.5-1.97,4.1c-3.91,2.22-8.14,2.18-12.54,2.48c-4.82,.45-7.54,1.43-10.93,4.92c-1.15,3.45-1.13,6.12-1.14,9.76c-.01,.34-.01,.34-.02,2.09c-.01,2.32-.01,4.64-.01,6.96c-.01,1.66-.02,3.32-.02,4.98c-.02,3.58-.03,7.16-.04,10.73c-.02,5.66-.04,11.31-.06,16.97c-.08,16.08-.14,32.16-.19,48.24c-.03,8.88-.06,17.76-.1,26.64c-.03,5.63-.05,11.25-.06,16.88c-.01,3.49-.03,6.99-.05,10.48c0,1.63-.01,3.25-.01,4.88c0,2.21-.01,4.42-.03,6.63c0,1.24-.01,2.48-.01,3.76c-.26,3-.26,3-2.26,6c-2.17,.43-2.17,.43-4.75,.44c-.84,.02-1.68,.04-2.55,.06c-6.24-1.15-9.95-5.57-13.57-10.44c-.46-.59-.92-1.19-1.39-1.81c-1.02-1.33-2.04-2.67-3.05-4.02c-1.84-2.42-3.69-4.84-5.54-7.26c-6.57-8.58-13.09-17.2-19.57-25.86c-4.91-6.57-9.89-13.09-14.87-19.61c-4.11-5.39-8.2-10.8-12.25-16.23c-3.4-4.53-6.84-9.02-10.27-13.52c-4.82-6.31-9.62-12.64-14.38-19c-5.04-6.75-10.15-13.45-15.28-20.14c-2.63-3.43-5.25-6.87-7.87-10.32c-.74-.96-1.47-1.92-2.22-2.91c-1.44-1.9-2.88-3.79-4.32-5.69c-.66-.86-1.31-1.71-1.98-2.6c-.58-.76-1.16-1.53-1.76-2.32C1169,123,1169,123,1168,122c-.05,17.58-.08,35.15-.1,52.73c-.01,8.16-.03,16.32-.05,24.49c-.02,7.11-.03,14.23-.04,21.34c0,3.77-.01,7.54-.02,11.3c-.02,3.55-.02,7.1-.02,10.65c0,1.91-.01,3.83-.02,5.74c.04,16.09,.04,16.09,3.66,20.45c2.29,1.87,4.37,2.01,7.28,2.43c1.06,.15,2.12,.31,3.22,.47c2.57,.33,5.14,.63,7.72,.9c3.37,.5,3.37,.5,5.37,2.5c.44,2.94,.44,2.94,0,6c-4.04,3.3-7.24,3.29-12.34,3.04c-.35-.02-.35-.02-2.14-.09c-1.52-.06-3.03-.13-4.55-.21c-3.94-.19-7.89-.35-11.84-.49c-.79-.03-1.57-.06-2.38-.09c-7.66-.25-15.27,.06-22.91,.7c-4.84,.34-7.92,.45-11.84-2.86c-1.3-2.97-1.05-3.84,0-7c2.16-1.08,3.6-1.25,5.99-1.46c.79-.08,1.58-.16,2.39-.24c1.65-.16,3.31-.31,4.97-.46c.39-.04,.39-.04,2.39-.24c.36-.04,.36-.04,2.19-.21c2.42-.46,4.02-.99,6.07-2.39c6.45-13.16,3.15-33.7,3.13-47.88c0-2.7,0-5.4,.01-8.11c0-5.64,0-11.28-.01-16.92c-.01-6.49,0-12.97,0-19.46c.01-5.61,.01-11.22,0-16.83c0-3.33,0-6.67,.01-10c.02-36.82,.02-36.82-3.14-41.8c-3.76-2.07-7.26-2.3-11.5-2.5c-4.25-.2-7.69-.52-11.5-2.5c-1-2.37-1-2.37-1-5c2.23-4.11,4-4.51,8.55-4.55Z" fill="#CFB467"/>
+            <path d="M2016.45,93.66c1.11-.02,2.23-.04,3.38-.07c1.2-.01,2.41-.02,3.65-.03c.62-.01,.62-.01,3.76-.04c2.64-.03,5.27-.04,7.9-.06c2.69-.01,5.38-.04,8.07-.1c3.88-.07,7.76-.1,11.65-.11c1.19-.03,2.39-.06,3.62-.09c5.8,.03,9.62,.28,14.14,4.13c3.71,3.78,6.84,8.01,9.88,12.34c1.22,1.69,2.44,3.38,3.66,5.07c.63,.87,1.26,1.74,1.9,2.64c3.22,4.42,6.55,8.76,9.88,13.1c5.27,6.88,10.5,13.8,15.69,20.75c5.28,7.07,10.65,14.06,16.09,21.01c4.4,5.63,8.7,11.33,12.97,17.05c5.01,6.72,10.09,13.37,15.3,19.93c3.48,4.4,6.91,8.82,10.35,13.25c.64,.83,1.29,1.65,1.95,2.51c1.57,2.02,3.14,4.04,4.71,6.06c.05-14.3,.08-28.6,.1-42.9c.01-6.64,.03-13.28,.05-19.92c.02-6.41,.03-12.83,.04-19.24c0-2.44,.01-4.88,.02-7.33c.02-3.43,.02-6.86,.02-10.29c0-.5,0-.5,.02-3.03c-.05-15.56-.05-15.56-3.64-20.01c-4.05-3.22-9.83-2.9-14.81-3.35c-2.98-.33-5.3-.59-7.81-2.3c-.99-1.63-.99-1.63-.8-4.75c.27-.95,.53-1.9,.81-2.88c2.69-1.34,4.77-1.13,7.78-1.15c1.21,0,2.42-.01,3.67-.01c.66-.01,.66-.01,3.98-.01c1.36,0,2.72,0,4.08-.01c2.84,0,5.69-.01,8.54-.01c3.65,0,7.3-.01,10.95-.03c2.8-.01,5.61-.01,8.41-.01c2,0,4-.01,6-.02c1.22,0,2.43,0,3.68,.01c.54,0,.54,0,3.25-.01C2212,94,2212,94,2215,96c1.08,2.5,1.14,3.6,.25,6.19C2214,104,2214,104,2211,105c-6.8,.68-6.8,.68-10.02,.9c-3.8,.38-5.88,1.02-8.93,3.37c-3.43,4.57-3.18,9.07-3.19,14.66c-.01,.34-.01,.34-.02,2.07c-.01,2.29-.01,4.58-.01,6.87c-.01,1.64-.02,3.28-.02,4.92c-.02,3.54-.03,7.07-.04,10.61c-.02,5.58-.04,11.16-.06,16.75c-.08,15.87-.14,31.75-.19,47.62c-.03,8.77-.06,17.55-.1,26.32c-.03,5.55-.05,11.11-.06,16.66c-.01,3.45-.03,6.9-.05,10.35c0,1.6-.01,3.2-.01,4.81c0,2.18-.01,4.36-.03,6.54c0,1.23-.01,2.45-.01,3.71C2188,284,2188,284,2186,286c-1.95,.3-1.95,.3-4.25,.31c-.75,.02-1.5,.04-2.27,.05c-4.59-.67-7.65-2.44-10.76-5.86c-.73-1.01-1.47-2.02-2.22-3.06c-.87-1.18-1.74-2.35-2.61-3.53c-.46-.63-.93-1.26-1.4-1.91c-2.11-2.83-4.29-5.6-6.48-8.38c-6.02-7.66-11.87-15.44-17.62-23.31c-6.33-8.63-12.83-17.13-19.34-25.63c-3.44-4.49-6.87-8.99-10.3-13.49c-.67-.88-1.34-1.75-2.02-2.66c-4.49-5.89-8.94-11.8-13.37-17.73c-3.51-4.68-7.05-9.34-10.61-13.99c-.53-.69-1.06-1.38-1.61-2.1c-1.12-1.46-2.23-2.91-3.35-4.37c-3.31-4.32-6.61-8.64-9.91-12.96c-.63-.81-1.25-1.62-1.88-2.46c-3.98-5.21-7.89-10.47-11.76-15.76c-.5-.69-1.01-1.38-1.53-2.09c-1.24-1.69-2.47-3.38-3.71-5.07c-.07,18.28-.12,36.56-.16,54.84c-.01,8.49-.03,16.98-.07,25.47c-.03,7.39-.05,14.79-.05,22.19c-.01,3.92-.02,7.84-.04,11.75c-.02,3.69-.02,7.38-.02,11.07c0,1.99-.02,3.99-.03,5.99c0,1.19,0,2.38,.01,3.62c0,.51,0,.51-.01,3.13c.44,3.51,1.56,5.91,3.37,8.94c4.55,2.75,10.1,2.68,15.29,3.12c2.96,.31,5.23,.55,7.7,2.26C2076,276,2076,276,2076,279.06c-1,2.94-1,2.94-3.1,4.13c-3.57,1-6.53,.92-10.24,.75c-.7-.03-1.41-.05-2.14-.08c-1.52-.06-3.03-.13-4.55-.19c-12.42-.56-24.71-.85-37.13,.19c-3.88,.27-6.27,.38-9.91-1.15c-1.93-1.71-1.93-1.71-2.37-4.77C2007,275,2007,275,2009,273c3.75-.5,7.48-.84,11.26-1.12c8.32-.76,8.32-.76,11.74-3.88c2.76-6.79,2.29-13.87,2.27-21.09c.01-1.42,.01-2.85,.02-4.28c.01-3.86,.01-7.73,.01-11.59c0-3.23,.01-6.46,.01-9.69c.01-7.63,.01-15.25,.01-22.87c-.01-7.86,0-15.71,.02-23.56c.02-6.76,.03-13.51,.02-20.27c0-4.03,0-8.06,.02-12.09c.01-3.78,.01-7.57,0-11.36c-.01-1.39,0-2.78,0-4.16c.08-13.26,.08-13.26-3.38-19.04c-4.5-2.78-9.69-2.37-14.84-2.56c-3.46-.48-5.41-1.3-8.16-3.44c-.5-3.06-.5-3.06,0-6c3.35-2.23,4.53-2.27,8.45-2.34Z" fill="#CFB467"/>
+            <path d="M450.57,93.58c.57-.01,.57-.01,3.46-.05c.62,0,.62,0,3.74,0c1.27-.01,2.54-.01,3.84-.02c2.69-.01,5.38-.02,8.07-.01c3.43,0,6.86-.03,10.3-.07c3.28-.03,6.57-.02,9.85-.02c.62-.01,.62-.01,3.72-.05c9.52,.07,9.52,.07,13.08,2.93c4,4.57,4,4.57,5.46,6.62c.53,.73,1.06,1.46,1.6,2.22c.28,.39,.28,.39,1.69,2.37c1.23,1.71,2.47,3.42,3.71,5.13c.64,.88,1.28,1.76,1.94,2.67c3.25,4.45,6.61,8.83,9.97,13.2c5.11,6.68,10.16,13.4,15.13,20.19c5.66,7.74,11.51,15.34,17.42,22.89c3.43,4.39,6.82,8.81,10.2,13.23c.27,.35,.27,.35,1.63,2.14c1.05,1.37,2.09,2.74,3.14,4.11c2.22,2.9,4.44,5.8,6.67,8.69c.79,1.04,1.59,2.07,2.41,3.14c1.64,2.13,3.28,4.25,4.92,6.38c.43,.55,.85,1.1,1.29,1.67c1.16,1.5,2.32,3,3.48,4.5c2.48,3.24,4.93,6.51,7.38,9.78c.42,.56,.83,1.11,1.26,1.69c1.03,1.36,2.05,2.73,3.07,4.09c.07-15,.12-30.01,.16-45.01c.01-6.97,.03-13.93,.07-20.9c.03-6.73,.05-13.45,.05-20.17c.01-2.57,.02-5.13,.04-7.7c.02-3.59,.02-7.18,.02-10.78c.01-1.06,.02-2.12,.03-3.21c-.02-5.86-.52-10.07-3.37-15.23c-3.84-3.21-10.17-2.78-14.98-3.21c-5.82-.59-5.82-.59-8.02-2.79c-.25-3-.25-3,0-6c2.7-2.7,4.1-2.26,7.87-2.27c1.23-.01,2.46-.02,3.73-.03c1.35,0,2.7,0,4.05,0c1.38,0,2.76-.01,4.14-.01c2.9-.01,5.79-.01,8.69-.01c3.71,.01,7.42-.01,11.13-.03c2.85-.01,5.7-.02,8.55-.01c1.37,0,2.73-.01,4.1-.02c1.91-.01,3.83,0,5.74,.01c1.09,0,2.18,0,3.3,0c2.7,.37,2.7,.37,4.55,1.74C650,97,650,97,650.44,99.5c-.44,2.5-.44,2.5-1.97,4.09c-3.36,1.92-6.69,2.15-10.47,2.47c-9.13,.84-9.13,.84-12,2.94c-5.46,8.8-3.16,22.97-3.19,33.06c-.01,1.56-.02,3.13-.02,4.7c-.02,3.34-.04,6.69-.05,10.03c-.02,5.29-.05,10.57-.08,15.86c-.06,12.15-.12,24.31-.17,36.47c-.05,11.18-.11,22.36-.17,33.54c-.03,5.26-.05,10.52-.07,15.78c-.01,3.25-.03,6.51-.05,9.77c-.01,1.51-.01,3.03-.02,4.54c0,2.06-.01,4.12-.03,6.18c0,1.16-.01,2.31-.01,3.5C622,285,622,285,621,286c-4.37,.42-8.55,.54-12.69-1c-7.06-6.11-12.33-13.93-17.87-21.39c-3.77-5.07-7.6-10.09-11.44-15.11c-4.69-6.15-9.37-12.31-14-18.5c-4.57-6.11-9.18-12.19-13.81-18.25c-5.39-7.06-10.75-14.14-16.06-21.25c-4.77-6.37-9.57-12.7-14.43-18.99c-9.72-12.59-19.31-25.28-28.83-38.03c-.58-.77-1.16-1.55-1.76-2.35c-.51-.68-1.01-1.36-1.53-2.06c-1.82-2.39-3.7-4.73-5.58-7.07c-.07,17.99-.12,35.97-.16,53.96c-.01,8.35-.03,16.7-.07,25.05c-.03,7.28-.05,14.56-.05,21.84c-.01,3.86-.02,7.71-.04,11.56c-.02,3.63-.02,7.26-.02,10.9c0,1.95-.02,3.91-.03,5.87c.02,6.64,.39,11.84,3.37,17.82c4.46,2.99,10.78,2.74,16.03,3.21c5.77,.59,5.77,.59,7.97,2.79c.44,2.94,.44,2.94,0,6c-4.04,3.29-7.22,3.29-12.3,3.04c-.71-.03-1.41-.06-2.14-.09c-1.51-.06-3.02-.13-4.53-.21c-3.94-.19-7.89-.34-11.83-.49c-.79-.02-1.57-.05-2.38-.08c-7.93-.26-15.8,.04-23.71,.6c-.89,.06-1.78,.11-2.7,.17c-.76,.06-1.52,.12-2.31,.18c-2.53-.14-4-.72-6.1-2.12c-.87-2.94-.87-2.94-1-6c2-3,2-3,3.91-3.51c.76-.06,1.52-.12,2.3-.19c.83-.07,1.67-.15,2.52-.23c.88-.06,1.75-.13,2.65-.19c1.71-.15,3.43-.3,5.14-.45c.77-.06,1.53-.12,2.31-.18c2.13-.25,4.11-.68,6.17-1.25c2.66-7,2.28-14.09,2.26-21.48c0-1.48,.01-2.95,.01-4.42c.01-3.98,.01-7.96,0-11.93c-.01-4.17,0-8.34,0-12.51c.01-7,0-14-.01-21c-.01-8.09-.01-16.18,0-24.27c.01-6.95,.01-13.9,.01-20.85c0-4.15,0-8.3,0-12.45c.01-3.89,0-7.79-.01-11.69c0-1.43,0-2.86,.01-4.29c0-1.95-.01-3.91-.02-5.86c0-.55,0-.55,0-3.31c-.26-3.05-.86-5.22-2.25-7.94c-4.79-2.81-10.22-2.38-15.62-2.56c-3.58-.47-5.54-1.24-8.38-3.44c-.5-2.5-.5-2.5,0-5c2.44-3.36,4.56-3.39,8.57-3.42Z" fill="#CFB467"/>
+            <path d="M2241.77,93.87c1.23,0,2.46,0,3.72-.01c1.37,.01,2.74,.01,4.11,.01c1.43,0,2.87,0,4.3,0c3.91-.01,7.81-.01,11.72,0c4.08,0,8.16,0,12.24-.01c6.85,0,13.71,0,20.56,.01c7.93,.01,15.86,0,23.79,0c6.8-.01,13.6-.01,20.4,0c4.07,0,8.14,0,12.2-.01c3.82,0,7.64,0,11.47,.01c1.4,0,2.81,0,4.21,0c1.91-.01,3.83,0,5.74,0c.54,0,.54,0,3.25,0C2382,94,2382,94,2384,95c1.08,3.23,1.13,5.57,1.13,8.96c0,1.2,.01,2.39,.01,3.62c-.01,1.25-.01,2.51-.01,3.8c0,1.21,0,2.42,.01,3.67c-.03,22.84-.03,22.84-3.14,25.95c-3.37,.03-3.37,.03-7-1c-1.76-2.23-2.85-3.94-4.06-6.44c-.68-1.28-1.36-2.56-2.04-3.84c-.64-1.24-1.27-2.48-1.9-3.72c-3.84-7.42-7.28-12.4-15-16c-10-3.09-19.79-3.45-30.16-3.34c-2.43,.03-4.86,.02-7.29,.02c-1.56,0-3.12,.01-4.68,.02c-.72,0-1.43,0-2.17,0c-3.98,.05-7.17,.41-10.7,2.3c-1.34,2.67-1.13,4.71-1.13,7.7c0,.6,0,.6-.01,3.62c0,1.3,.01,2.59,.01,3.93c0,1.34,0,2.68-.01,4.01c0,2.81,0,5.61,.01,8.42c.01,3.59,0,7.19,0,10.79c-.01,2.76-.01,5.52,0,8.29c0,1.97-.01,3.94-.01,5.92c0,1.19,.01,2.39,.01,3.62c0,1.05,0,2.11,0,3.2c.13,2.5,.13,2.5,1.13,4.5c3.69,1.23,7.12,1.18,10.96,1.2c.39,.01,.39,.01,2.36,.02c1.65,.01,3.31,.02,4.96,.02c2.51,.01,5.03,.04,7.54,.07c1.61,.01,3.22,.01,4.82,.02c.75,.01,1.5,.02,2.27,.04c4.78-.02,8.03-.83,12.09-3.37c2.98-3.77,3.97-8.02,5.06-12.62c.93-3.86,1.7-7.03,3.94-10.38c3-.31,3-.31,6,0c2.7,2.7,2.25,4.11,2.26,7.89c.01,1.23,.01,2.47,.02,3.74c-.01,1.35-.01,2.7-.01,4.06c0,1.38,0,2.76,0,4.14c0,2.9,0,5.8-.01,8.7c-.01,3.72,0,7.44,.01,11.16c.01,2.85,0,5.71,0,8.56c0,1.37,0,2.75,0,4.12c.01,1.91,0,3.83-.01,5.74c0,1.09,0,2.19-.01,3.31C2359,212,2359,212,2357,214c-2.65,.34-4.28,.5-6.51-1.06c-2.53-3.29-3.32-7.36-4.42-11.31c-1.44-4.76-3.13-7.58-7.07-10.63c-11.61-4.39-30.23-5.55-42-1c-1.8,1.8-1.15,4.53-1.16,6.95c-.01,1.28-.02,2.55-.03,3.87c-.01,1.4-.01,2.81-.01,4.22c-.01,1.43-.01,2.87-.02,4.31c-.01,3.02-.02,6.04-.02,9.06c-.01,3.85-.03,7.71-.06,11.56c-.02,2.97-.02,5.95-.02,8.92c-.01,1.42-.01,2.84-.03,4.26c-.15,17.26-.15,17.26,5.66,23.23c5.35,3.23,10.35,3.93,16.51,3.92c.74,.01,1.48,.01,2.24,.01c1.56,.01,3.13,.01,4.69,.01c2.35-.01,4.7,.02,7.05,.04c12.43,.05,24.46-.72,34.2-9.36c4.97-5,8.09-10.52,11.19-16.81c.84-1.7,1.69-3.39,2.54-5.08c.37-.75,.73-1.49,1.11-2.25C2382,235,2382,235,2385,233c3.19,.37,3.19,.37,6,1c3.3,9.89-.58,23.91-2,33.94c-.18,1.26-.36,2.52-.54,3.83c-1.33,9.1-1.33,9.1-2.46,10.23c-1.39,.11-2.78,.14-4.17,.15c-.91,.01-1.81,.02-2.74,.03c-.99,0-1.99,.01-3.02,.01c-1.05,.01-2.09,.02-3.17,.02c-2.29,.02-4.58,.04-6.86,.05c-3.66,.02-7.31,.05-10.97,.08c-7.82,.06-15.63,.11-23.44,.16c-8.93,.06-17.86,.12-26.79,.19c-2.49,.02-4.98,.04-7.47,.06c-11.9,.08-23.8,.18-35.7,.57c-.42,.02-.42,.02-2.55,.09c-3.77,.12-7.54,.27-11.31,.44c-1.26,.04-2.52,.09-3.82,.14c-1.08,.05-2.15,.1-3.25,.15c-2.87-.15-4.43-.45-6.74-2.14c-.75-3.62-.75-3.62-1-7c4.23-2.82,8.7-2.66,13.66-2.95c4.16-.36,5.95-.74,9.32-3.44c3.03-3.91,3.15-6.77,3.16-11.59c.01-1.25,.01-2.5,.02-3.78c0-1.39,0-2.78,0-4.16c.01-1.46,.01-2.92,.02-4.38c.01-3.96,.02-7.93,.02-11.89c0-2.48,.01-4.96,.01-7.44c.02-7.75,.03-15.5,.03-23.25c0-8.95,.02-17.9,.05-26.84c.02-6.92,.03-13.84,.03-20.75c0-4.13,.01-8.26,.03-12.39c.01-3.89,.02-7.78,.01-11.66c0-1.43,0-2.85,.01-4.28c.01-1.94,.01-3.89,0-5.84c0-1.09,0-2.18,0-3.3c-.49-4.07-1.73-7.75-5.02-10.37c-4.34-1.27-8.83-1.5-13.33-1.9c-5.82-.59-5.82-.59-8.02-2.79c.25-3.56,.25-3.56,1-7c2.69-1.34,4.76-1.13,7.77-1.13Z" fill="#CFB467"/>
+            <path d="M1570,96c5.02,4.82,3.82,12.51,4,19c.03,.83,.05,1.66,.08,2.51c.08,2.58,.13,5.16,.17,7.74c.01,.41,.01,.41,.07,2.49c.03,5.8,.03,5.8-1.63,7.99c-1.69,1.27-1.69,1.27-5.13,1.46c-3.56-1.19-3.56-1.19-5.62-4.38c-.68-1.59-1.32-3.2-1.94-4.81c-4.5-11.21-7.72-19.11-18.56-24.96c-11.04-4.71-23.68-4.64-34.82-.29c-7.2,3.43-11.45,7.23-14.71,14.61c-2.37,6.87-2.58,13.24-.16,20.13c8.03,16.11,26.69,22.19,42.12,28.84c19.52,8.45,39.56,18.3,48.13,39.1c5.18,14.81,3.91,30.4-2.5,44.63c-8.89,16.67-24.81,27.74-42.55,33.27c-22.54,6.24-47.12,3.52-68.89-4.27c-.64-.23-1.29-.45-1.95-.69c-4.87-1.89-8.74-4.62-11.11-9.37c-.11-2.79-.16-5.55-.17-8.33c0-.83,0-1.66-.01-2.51c0-1.76-.01-3.52-.01-5.27c0-2.68-.02-5.36-.03-8.04c-.01-1.71-.01-3.41-.01-5.12c-.01-.8-.01-1.6-.02-2.42c.01-4.18,.18-7.55,2.25-11.31c2.91-1.46,4.78-1.45,8-1c4.19,4.89,5.13,9.98,6.38,16.19c2.88,13.05,6.98,22.63,18.56,30.05c11.1,6.14,24.2,6.07,36.14,2.73c9.25-3.07,17.32-7.63,22.27-16.34c4.22-9.21,5.3-18.62,2.03-28.38c-6.88-16.76-22.88-24.69-38.74-31.39c-2.53-1.06-5.07-2.1-7.61-3.14c-16.35-6.73-33.51-15.37-42.03-31.72c-5.27-12.71-5.44-25.97-1-39c7.36-15.79,19.87-24.95,36-31c21.6-6.51,52.25-7.19,73,3Z" fill="#CFB467"/>
+            <path d="M1771.38,80.63C1774,81,1774,81,1775.66,83c1.73,3.87,1.63,7.27,1.45,11.41c-.01,.41-.01,.41-.07,2.46c-.08,2.59-.19,5.17-.29,7.76c-.05,1.71-.11,3.42-.16,5.14c-.15,4.75-.36,9.49-.59,14.23c-.03,.59-.03,.59-.17,3.56c-.06,.98-.12,1.96-.19,2.96c-.02,.41-.02,.41-.15,2.46c-.61,2.5-1.48,3.46-3.49,5.02c-2.44,.5-2.44,.5-5,0c-3.76-3.88-5.31-7.94-7-12.94c-4.21-12.37-4.21-12.37-10-15.87c-5.26-2.08-9.86-2.32-15.48-2.29c-.82,0-1.64,.01-2.48,.01c-2.59,0-5.19,.01-7.79,.03c-1.76,0-3.53,.01-5.29,.01c-4.32,.01-8.64,.03-12.96,.05c-.07,20.37-.12,40.73-.16,61.1c-.01,9.46-.03,18.91-.07,28.37c-.03,8.24-.05,16.48-.05,24.73c-.01,4.36-.02,8.73-.04,13.09c-.02,4.11-.02,8.22-.02,12.33c0,1.5-.01,3.01-.02,4.52c-.01,2.06-.01,4.12,0,6.18c0,1.15-.01,2.3-.01,3.49c.42,3.66,1.43,6.06,3.37,9.19c5.1,2.47,10.4,2.4,15.98,2.66c2.86,.32,4.58,.87,7.02,2.34c.31,2.81,.31,2.81,0,6c-3.95,3.21-7.03,3.31-12,3.07c-.33-.01-.33-.01-2.03-.08c-2.13-.08-4.27-.19-6.41-.3c-2.79-.13-5.58-.25-8.37-.37c-.69-.03-1.39-.06-2.1-.09c-9.52-.4-19.01-.3-28.54,.06c-.35,.01-.35,.01-2.15,.08c-2.93,.11-5.85,.23-8.77,.35c-2.17,.1-4.34,.18-6.51,.26c-.64,.02-.64,.02-3.86,.16c-3.11-.13-4.78-.29-7.26-2.14c-.75-3.12-.75-3.12-1-6c3.37-3.09,5.81-3.37,10.31-3.5c5.32-.3,9.11-.75,13.69-3.5c2.31-3.39,2.25-6.41,2.25-10.43c0-.65,0-1.29,0-1.96c.01-2.15,0-4.31-.01-6.46c0-1.55,.01-3.09,.01-4.64c0-4.19,0-8.39-.01-12.59c-.01-4.38-.01-8.77-.01-13.15c0-7.37-.01-14.73-.02-22.09c-.02-8.53-.03-17.05-.02-25.58c0-8.19-.01-16.38-.02-24.57c0-3.49,0-6.98,0-10.47c0-4.11-.01-8.21-.02-12.32c0-1.51,0-3.02,0-4.53c0-2.05-.01-4.1-.02-6.16c0-1.15,0-2.3,0-3.49C1669,108,1669,108,1668,107c-3.81-.26-7.62-.19-11.44-.19c-1.05-.01-2.11-.02-3.2-.03c-12.06-.03-23.62,1.67-32.86,10.1c-3.91,4.18-6.95,9.07-10.04,13.88c-.4,.63-.81,1.26-1.23,1.91c-.35,.57-.71,1.14-1.08,1.72c-1.26,1.77-2.49,3.21-4.15,4.61c-3.06,.31-3.06,.31-6,0c-2.35-2.35-2.29-2.82-2.3-6c.13-5.28,1.44-9.93,3.04-14.93c.14-.45,.14-.45,.85-2.75c.59-1.91,1.19-3.82,1.8-5.72c.92-2.92,1.83-5.84,2.73-8.76c.58-1.86,1.16-3.72,1.74-5.58c.27-.87,.54-1.74,.82-2.63c2.53-7.9,2.53-7.9,5.32-10.63c2.96-.56,2.96-.56,6,0c1.98,2.15,1.98,2.15,3.63,4.94c2.94,4.9,2.94,4.9,5.15,5.69c2.53,.42,4.92,.5,7.49,.5c.53,.01,.53,.01,3.23,.02c.58,0,.58,0,3.53,0c.62,0,.62,0,3.73,.01c3.38,0,6.75,.01,10.13,.01c2.1,0,4.21,0,6.32,0c7.36,.01,14.72,.02,22.08,.02c6.85-.01,13.71,.01,20.57,.02c5.89,.01,11.78,.02,17.67,.02c3.51,0,7.03,0,10.54,.01c3.93,.01,7.85,.01,11.77,0c.58,.01,.58,.01,3.52,.02c1.07,0,2.14-.01,3.24-.01c.47,0,.47,0,2.81,0c4.07-.39,6.78-1.38,9.57-4.38c.59-.8,1.17-1.61,1.77-2.43c.59-.81,1.19-1.61,1.8-2.44c.48-.66,.96-1.32,1.45-2c1-1,1-1,3.38-1.37Z" fill="#CFB467"/>
+            <path d="M732,441c7.65-.04,15.29-.08,22.94-.12c2.37-.02,4.74-.04,7.18-.06c1.91-.01,3.81-.01,5.72-.02c.97-.01,1.94-.02,2.94-.03c9.56,0,17.56,1.22,25.22,7.23c4.59,4.71,6.08,9.4,6.38,15.88c-.12,6.49-2.87,10.85-6.38,16.12c.6,.35,1.21,.7,1.83,1.07c6.05,3.73,9.61,6.84,11.75,13.82c1.48,7.4,1,15.39-2.58,22.11c-5.71,7.63-13.06,10.86-22.18,12.6c-4.91,.7-9.79,.64-14.73,.6c-.98-.01-1.95-.01-2.95-.01c-3.59-.01-7.18-.04-10.76-.06c-4.07-.03-4.07-.03-24.38-.13c0-29.67,0-59.33,0-89Zm20,17c0,5.67,0,11.33,0,17c3.9,.08,7.79,.14,11.69,.19c.55,.01,.55,.01,3.34,.07c.53,.01,.53,.01,3.23,.03c.98,.02,1.96,.03,2.97,.05c3.27-.4,5.13-1.41,7.77-3.34c1.55-3.09,1.29-5.59,1-9c-1.93-2.82-3.17-3.8-6.5-4.6c-4.64-.53-9.21-.51-13.87-.46c-.47,0-.47,0-2.81,.01c-2.28,.01-4.55,.03-6.82,.05Zm0,33c0,7.33,0,14.67,0,22c3.98,.08,7.96,.14,11.94,.19c1.11,.02,2.23,.05,3.38,.07c7.37,.07,14.8-.09,20.74-4.95c1.4-3.45,1.59-6.68,.94-10.31c-2.39-4.08-4.56-5.59-9-7c-3.14-.23-3.14-.23-6.61-.2c-1.25,.01-2.5,.02-3.78,.02c-1.3,.02-2.59,.04-3.92,.06c-1.32,0-2.63,.01-3.98,.02c-3.24,.03-6.47,.06-9.71,.1Z" fill="#CFB467"/>
+            <path d="M1862,441c6.33,0,12.67,0,19,0c6.08,6.08,6.08,6.08,7.7,9.05c2,3.5,4.23,6.76,6.6,10.03c1.53,2.13,3.03,4.27,4.53,6.42c2.2,3.14,4.43,6.25,6.68,9.34c.58,.8,1.17,1.6,1.77,2.42c1.11,1.53,2.23,3.06,3.36,4.59c.51,.7,1.02,1.4,1.55,2.13c.44,.61,.89,1.22,1.35,1.84c1.98,2.96,3.69,6.09,5.46,9.18c.33-18.33,.67-36.67,1-55c6.67,0,13.33,0,20,0c0,29.67,0,59.33,0,89c-20,0-20,0-24.56-3.52c-1.52-2.32-1.52-2.32-2.88-4.85c-1.1-1.76-2.21-3.51-3.32-5.25c-.53-.9-1.06-1.8-1.61-2.72c-2.57-4.19-5.51-8.09-8.44-12.03c-5.87-8.11-11.64-16.3-17.19-24.63c-.33,17.67-.67,35.33-1,53c-6.67,0-13.33,0-20,0c0-29.67,0-59.33,0-89Z" fill="#CFB467"/>
+            <path d="M1732,441c23,0,46,0,69,0c0,5.67,0,11.33,0,17c-16.33,0-32.67,0-49,0c0,5.67,0,11.33,0,17c15.67,0,31.33,0,47,0c0,5.67,0,11.33,0,17c-15.67,0-31.33,0-47,0c0,7,0,14,0,21c17,0,34,0,51,0c0,5.67,0,11.33,0,17c-23.67,0-47.33,0-71,0c0-29.67,0-59.33,0-89Z" fill="#CFB467"/>
+            <path d="M1591,441c6.67,0,13.33,0,20,0c0,11.33,0,22.67,0,34c12,0,24,0,36,0c0-11.33,0-22.67,0-34c6.67,0,13.33,0,20,0c0,29.67,0,59.33,0,89c-6.67,0-13.33,0-20,0c0-12.33,0-24.67,0-37c-12,0-24,0-36,0c0,12.33,0,24.67,0,37c-6.67,0-13.33,0-20,0c0-29.67,0-59.33,0-89Z" fill="#CFB467"/>
+            <path d="M1100,441c6.67,0,13.33,0,20,0c.33,15.33,.67,30.67,1,46c3.33-4.67,6.67-9.33,10-14c3.38-4.5,6.78-8.97,10.25-13.4c5.84-7.49,5.84-7.49,7.75-11.39c1.77-3.43,2.7-5.15,6-7.21c7.6-1.27,15.37-.67,23,0c-1.23,3.37-2.57,6.02-4.8,8.83c-.56,.71-1.12,1.42-1.7,2.15c-.6,.75-1.19,1.5-1.81,2.27c-1.26,1.6-2.52,3.19-3.78,4.79c-.64,.81-1.29,1.63-1.95,2.47c-3.15,4.01-6.24,8.06-9.33,12.12c-.57,.74-1.14,1.48-1.72,2.24c-1.3,1.71-2.61,3.42-3.91,5.13c2.96,5.41,6.29,10.35,9.94,15.31c1.15,1.58,2.3,3.17,3.45,4.75c.6,.81,1.19,1.62,1.8,2.45c2.99,4.11,5.96,8.24,8.94,12.37c1.06,1.47,2.12,2.95,3.19,4.42c.45,.62,.89,1.24,1.35,1.88c.97,1.33,1.98,2.64,3,3.93C1182,528,1182,528,1182,530c-19.22,2.03-19.22,2.03-24.89-1.02c-3.11-2.77-5.07-6.33-6.99-9.96c-1.65-2.98-3.61-5.72-5.56-8.51c-1.83-2.61-3.6-5.26-5.37-7.91c-1.26-1.7-2.66-3.14-4.19-4.6c-15.3,15.95-15.3,15.95-15.37,25.56c.12,2.13,.24,4.25,.37,6.44c-6.67,0-13.33,0-20,0c0-29.67,0-59.33,0-89Z" fill="#CFB467"/>
+            <path d="M451,441c57.33,0,57.33,0,69.21,11.08c7.23,7.77,9.29,16.09,9.11,26.57c-.73,7.72-3.71,15.83-9.32,21.35c-14.64,11.89-31.16,10.38-49,10c0,6.67,0,13.33,0,20c-6.67,0-13.33,0-20,0c0-29.67,0-59.33,0-89Zm20,17c0,11.67,0,23.33,0,35c1.64,.03,1.64,.03,9.94,.19c1.01,.02,2.03,.05,3.07,.08c6.92,.06,13.57-.54,19.15-4.99c.44-.59,.88-1.17,1.34-1.78c.46-.59,.93-1.18,1.41-1.78c2.71-4.27,2.54-8.84,2.09-13.72c-1.7-4.91-4.48-8.4-9-11c-6.26-2.1-12.53-2.26-19.06-2.12c-2.95,.04-5.9,.08-8.94,.12Z" fill="#CFB467"/>
+            <path d="M966,444c4.73,4.26,7.62,8.06,10,14c-4.67,3.33-9.33,6.67-14,10c-2.8-1.4-3.51-3.61-4.9-6.31C956,460,956,460,953,458c-3.5-.44-3.5-.44-7,0c-2.12,1.94-2.12,1.94-3,5c1.3,14.05,17.31,25.26,27,34c.66-2.31,1.32-4.62,2-7c5.67,0,11.33,0,17,0c0,9,0,9-1.44,13.31c-.26,.82-.53,1.64-.81,2.49c-.24,.73-.49,1.45-.75,2.2c-.16,.5-.16,.5-1,3c2.67,2.67,5.33,5.33,8,8c-1.92,3.84-3.59,5.8-6.62,8.75c-.82,.8-1.64,1.6-2.48,2.42c-.63,.61-1.25,1.21-1.9,1.83c-.27-.21-.27-.21-1.61-1.28c-.71-.55-1.41-1.09-2.14-1.66c-.7-.54-1.39-1.09-2.11-1.65c-2.17-1.43-3.57-2.15-6.14-2.41c-1.86,.71-1.86,.71-3.75,1.81c-9.61,5.07-20.9,5.75-31.48,3.5c-7.41-2.45-13.09-6.19-17.14-12.93c-3.36-6.97-3.87-14.7-1.88-22.21c2.45-6.41,5.49-11.26,11.25-15.17c-.2-.56-.41-1.11-.62-1.69c-3.02-8.54-4.4-15.54-1.38-24.31c3.49-6.48,8.54-11.14,15.61-13.49c8.67-1.84,17.81-1.37,25.39,3.49Zm-28,48c-3.63,3.87-4.91,6.67-5,12c1.23,3.7,2.65,5.66,5.44,8.38c5.11,2.33,10.02,2.28,15.56,1.62c2.37-1.02,2.37-1.02,4-2c-3.35-8.24-12.7-15.29-20-20Z" fill="#CFB467"/>
+            <path d="M589,441c6.67,0,13.33,0,20,0c.01,1.68,.03,3.37,.04,5.11c.06,5.59,.12,11.18,.2,16.77c.04,3.39,.08,6.78,.11,10.16c.03,3.91,.08,7.81,.14,11.71c0,1.21,.01,2.41,.02,3.65c.13,7.51,.27,14.38,5.87,19.98c5.57,3.44,10.12,4.33,16.62,3.62c5.21-1.62,8.04-3.4,11-8c1.77-3.75,2.26-6.76,2.32-10.89c.02-1.16,.04-2.32,.06-3.52c.01-1.24,.02-2.49,.03-3.77c.02-1.28,.04-2.56,.06-3.88c.05-3.39,.09-6.78,.13-10.17c.04-3.47,.09-6.93,.14-10.4c.1-6.79,.18-13.58,.26-20.37c6.67,0,13.33,0,20,0c.09,7.6,.16,15.2,.21,22.8c.02,3.53,.05,7.05,.09,10.58c.05,4.08,.07,8.15,.09,12.23c.02,1.24,.04,2.49,.06,3.77c.01,11.34-1.96,21.96-9.54,30.75c-8.95,8.75-19.74,10.37-31.79,10.29c-10.3-.31-19.68-2.98-27.12-10.42c-8.78-10.06-9.45-22.26-9.29-35.08c0-1.29,.01-2.58,.01-3.92c.01-3.39,.04-6.78,.07-10.17c.04-3.48,.05-6.96,.06-10.44c.04-6.8,.09-13.59,.15-20.39Z" fill="#CFB467"/>
+            <path d="M2096.08,469.13c.91,.03,1.81,.07,2.74,.11c3.03,.13,6.06,.27,9.09,.42c2.18,.1,4.35,.19,6.53,.28c5.92,.26,11.84,.54,17.76,.81c6.23,.29,12.47,.56,18.71,.84c10.51,.47,21.02,.94,31.54,1.42c14.67,.67,29.33,1.33,44,1.99c16.32,.73,32.64,1.46,48.96,2.2c.57,.02,.57,.02,3.5,.16c5.62,.25,11.25,.51,16.87,.77c9.69,.45,19.37,.88,29.06,1.27c4.15,.16,8.31,.34,12.47,.51c1.94,.08,3.88,.15,5.83,.22c2.64,.1,5.29,.21,7.94,.32c.78,.03,1.56,.05,2.36,.08c5.33,.24,5.33,.24,7.56,2.47c-34.1,1.55-68.2,3.1-102.3,4.64c-4.02,.18-8.05,.36-12.08,.54c-.8,.04-1.6,.07-2.43,.11c-12.97,.59-25.95,1.18-38.92,1.77c-13.32,.61-26.64,1.21-39.96,1.81c-8.21,.36-16.43,.74-24.64,1.12c-5.64,.25-11.28,.51-16.91,.76c-3.25,.14-6.5,.29-9.75,.44c-3.53,.17-7.06,.32-10.6,.47c-1.01,.05-2.03,.1-3.08,.16c-15.81,.65-15.81,.65-21.33-2.57c-3.41-3.83-4.21-6.69-3.94-11.75c.49-3.42,.98-4.55,3.13-7.44c5.79-4.24,11.02-4.29,17.89-3.93Z" fill="#CFB467"/>
+            <path d="M314,473.06c2.69,3.95,3.4,7.19,3,11.94c-.83,2.84-1.85,4.96-4,7c-5.85,3.14-10.39,3.31-16.94,2.94c-.49-.02-.49-.02-2.95-.13c-3.23-.14-6.45-.31-9.67-.47c-2.3-.11-4.59-.21-6.88-.32c-4.79-.21-9.59-.44-14.38-.67c-6.8-.33-13.6-.64-20.41-.93c-12.39-.53-24.78-1.08-37.17-1.64c-6.14-.28-12.29-.55-18.43-.83c-11.54-.51-23.07-1.03-34.61-1.55c-13.17-.59-26.35-1.18-39.52-1.77C85.03,485.42,58.01,484.21,31,483c.33-.66,.66-1.32,1-2c34.24-1.58,68.49-3.14,102.73-4.69c4.04-.18,8.09-.36,12.13-.55c.81-.03,1.61-.07,2.44-.11c13.03-.59,26.06-1.18,39.09-1.79c13.38-.61,26.75-1.22,40.12-1.82c8.25-.37,16.5-.75,24.75-1.13c5.66-.27,11.32-.52,16.98-.77c3.27-.14,6.53-.29,9.8-.45c3.54-.17,7.08-.32,10.63-.47c.51-.03,.51-.03,3.1-.16c7.24-.29,14.11-.2,20.23,4Z" fill="#CFB467"/>
+            <path d="M1526,447c1.65,1.65,3.3,3.3,5,5c-4,4.33-8,8.67-12,13c-2.47-1.27-4.95-2.54-7.42-3.81c-6.52-3.01-13.34-3.06-20.2-1.06c-7.46,2.81-12.21,7.66-15.49,14.9c-2.31,7.74-2.19,16.13,1.17,23.53c3.96,6.71,9.43,11.22,16.94,13.44c7.83,.89,14.23,.13,21-4c.95-.76,1.9-1.53,2.88-2.31c.7-.56,1.4-1.12,2.12-1.69c3.87,1.29,5.11,3.18,7.69,6.31c.81,.97,1.61,1.93,2.45,2.93C1532,516,1532,516,1532,520c-10.52,9.95-23.62,11.4-37.32,11.21c-12.37-.39-23.2-6.35-31.68-15.21c-9.57-11.27-11.14-24.79-10-39c1.21-7.59,4.77-13.68,9-20c.58-.89,1.16-1.77,1.75-2.69c15.6-16.03,43.27-20.2,62.25-7.31Z" fill="#CFB467"/>
+            <path d="M1321,441c26.33,0,52.67,0,79,0c0,5.67,0,11.33,0,17c-10,0-20,0-30,0c0,24,0,48,0,72c-6.67,0-13.33,0-20,0c0-24,0-48,0-72c-9.67,0-19.33,0-29,0c0-5.67,0-11.33,0-17Z" fill="#CFB467"/>
+            <path d="M1239,441c6.67,0,13.33,0,20,0c0,29.67,0,59.33,0,89c-6.67,0-13.33,0-20,0c0-29.67,0-59.33,0-89Z" fill="#CFB467"/>
+          </svg>
+          <div class="setup-hero-sub">Darts Scoreboard</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">1. Game Mode</div>
+          <div class="choice-row cols-2">
+            <button type="button" class="big-choice selected" data-mode="X01" onclick="setMode('X01')">
+              X01
+              <span class="sub">301 / 501 / 701 • Dart-by-Dart</span>
+            </button>
+            <button type="button" class="big-choice" data-mode="CRICKET" onclick="setMode('CRICKET')">
+              CRICKET
+              <span class="sub">15 – 20 &amp; Bull • Auto Marks</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="x01OptionsRow" class="setup-grid">
+          <div class="card">
+            <div class="card-label">Starting Score</div>
+            <div class="choice-row cols-3">
+              <button type="button" class="big-choice compact" data-start="301" onclick="setStartScore(301)">301</button>
+              <button type="button" class="big-choice compact selected" data-start="501" onclick="setStartScore(501)">501</button>
+              <button type="button" class="big-choice compact" data-start="701" onclick="setStartScore(701)">701</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">Finish</div>
+            <div class="choice-row cols-2">
+              <button type="button" class="big-choice compact selected" data-out="DOUBLE" onclick="setOutMode('DOUBLE')">
+                Double Out
+                <span class="sub">Classic Pub</span>
+              </button>
+              <button type="button" class="big-choice compact" data-out="STRAIGHT" onclick="setOutMode('STRAIGHT')">
+                Straight Out
+                <span class="sub">Any Finish</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <div class="card">
+            <div class="card-label">2. Players (1–4)</div>
+            <div class="choice-row cols-4">
+              <button type="button" class="big-choice compact" data-players="1" onclick="setPlayerCount(1)">1</button>
+              <button type="button" class="big-choice compact selected" data-players="2" onclick="setPlayerCount(2)">2</button>
+              <button type="button" class="big-choice compact" data-players="3" onclick="setPlayerCount(3)">3</button>
+              <button type="button" class="big-choice compact" data-players="4" onclick="setPlayerCount(4)">4</button>
+            </div>
+            <div id="playerNamesGrid" class="player-names-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-label">3. Legs (1–7) &amp; Sets (1–5)</div>
+            <div class="choice-row cols-7" style="margin-bottom:8px;">
+              <button type="button" class="big-choice compact" data-legs="1" onclick="setLegsToWin(1)">1</button>
+              <button type="button" class="big-choice compact selected" data-legs="2" onclick="setLegsToWin(2)">2</button>
+              <button type="button" class="big-choice compact" data-legs="3" onclick="setLegsToWin(3)">3</button>
+              <button type="button" class="big-choice compact" data-legs="4" onclick="setLegsToWin(4)">4</button>
+              <button type="button" class="big-choice compact" data-legs="5" onclick="setLegsToWin(5)">5</button>
+              <button type="button" class="big-choice compact" data-legs="6" onclick="setLegsToWin(6)">6</button>
+              <button type="button" class="big-choice compact" data-legs="7" onclick="setLegsToWin(7)">7</button>
+            </div>
+            <div class="choice-row cols-5">
+              <button type="button" class="big-choice compact selected" data-sets="1" onclick="setSetsToWin(1)">1 <span class="sub">Set</span></button>
+              <button type="button" class="big-choice compact" data-sets="2" onclick="setSetsToWin(2)">2 <span class="sub">Sets</span></button>
+              <button type="button" class="big-choice compact" data-sets="3" onclick="setSetsToWin(3)">3 <span class="sub">Sets</span></button>
+              <button type="button" class="big-choice compact" data-sets="4" onclick="setSetsToWin(4)">4 <span class="sub">Sets</span></button>
+              <button type="button" class="big-choice compact" data-sets="5" onclick="setSetsToWin(5)">5 <span class="sub">Sets</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-start" onclick="startGame()">Start Game</button>
+    </main>
+
+    <!-- ==================== 2. X01 GAME SCREEN ==================== -->
+    <main id="x01Screen" class="screen">
+      <div id="x01PlayersStrip" class="x01-players-strip p2"></div>
+
+      <!-- Live 3-Dart Turn Tray -->
+      <div class="turn-tray" id="x01TurnTray">
+        <div class="dart-slot" id="x01Slot0"><span class="dart-slot-label">D1</span><span class="dart-slot-val">—</span></div>
+        <div class="dart-slot" id="x01Slot1"><span class="dart-slot-label">D2</span><span class="dart-slot-val">—</span></div>
+        <div class="dart-slot" id="x01Slot2"><span class="dart-slot-label">D3</span><span class="dart-slot-val">—</span></div>
+        <div class="turn-summary" id="x01TurnSummary">
+          <span class="turn-summary-expr" id="x01TurnExpr">Tap a dart below</span>
+          <span class="turn-summary-total" id="x01TurnTotal">0</span>
+        </div>
+      </div>
+
+      <!-- Default: Dartsmind-Style Dart-by-Dart Pad -->
+      <div id="x01DartPad" class="x01-dart-pad">
+        <div class="mult-row">
+          <button type="button" class="mult-btn active-single" id="x01Mult1" onclick="setX01Mult(1)">Single (1×)</button>
+          <button type="button" class="mult-btn" id="x01Mult2" onclick="setX01Mult(2)">Double (2×)</button>
+          <button type="button" class="mult-btn" id="x01Mult3" onclick="setX01Mult(3)">Treble (3×)</button>
+        </div>
+
+        <div id="x01NumberGrid" class="num-grid-5x4"></div>
+
+        <div class="x01-bottom-row">
+          <button type="button" class="action-btn bull-btn" id="x01Btn25" onclick="throwX01Dart(25, 1, '25')">25<span>Outer Bull</span></button>
+          <button type="button" class="action-btn bull-btn" id="x01BtnBull" onclick="throwX01Dart(25, 2, 'BULL')">BULL<span>50 Pts</span></button>
+          <button type="button" class="action-btn miss-btn" onclick="throwX01Dart(0, 1, 'MISS')">MISS<span>0 Pts</span></button>
+          <button type="button" class="action-btn undo-btn" onclick="undoLast()">↶ UNDO<span>Last Dart</span></button>
+          <button type="button" class="action-btn next-btn" onclick="x01CommitTurnEarly()">NEXT →<span>End Turn</span></button>
+        </div>
+      </div>
+
+      <!-- Optional Fallback: Total Numpad -->
+      <div id="x01TotalPad" class="x01-total-pad">
+        <div class="total-left">
+          <div id="totalDisplay" class="total-display">
+            <span class="total-display-label" id="totalPrompt">3-Dart Total</span>
+            <span class="total-display-val" id="totalVal">0</span>
+            <span class="total-banner" id="totalBanner"></span>
+          </div>
+          <div class="quick-row">
+            <button type="button" class="btn-quick" onclick="submitX01Total(26)">26</button>
+            <button type="button" class="btn-quick" onclick="submitX01Total(45)">45</button>
+            <button type="button" class="btn-quick" onclick="submitX01Total(60)">60</button>
+            <button type="button" class="btn-quick" onclick="submitX01Total(100)">100</button>
+            <button type="button" class="btn-quick" onclick="submitX01Total(180)">180</button>
+          </div>
+          <button type="button" class="action-btn undo-btn" style="min-height:54px;" onclick="undoLast()">↶ UNDO<span>Previous Action</span></button>
+        </div>
+
+        <div class="numpad-grid">
+          <button type="button" class="key-btn" onclick="pressDigit('1')">1</button>
+          <button type="button" class="key-btn" onclick="pressDigit('2')">2</button>
+          <button type="button" class="key-btn" onclick="pressDigit('3')">3</button>
+          <button type="button" class="key-btn" onclick="pressDigit('4')">4</button>
+          <button type="button" class="key-btn" onclick="pressDigit('5')">5</button>
+          <button type="button" class="key-btn" onclick="pressDigit('6')">6</button>
+          <button type="button" class="key-btn" onclick="pressDigit('7')">7</button>
+          <button type="button" class="key-btn" onclick="pressDigit('8')">8</button>
+          <button type="button" class="key-btn" onclick="pressDigit('9')">9</button>
+          <button type="button" class="key-btn clear" onclick="clearTotalInput()">CLEAR</button>
+          <button type="button" class="key-btn" onclick="pressDigit('0')">0</button>
+          <button type="button" class="key-btn submit" onclick="submitTypedTotal()">SUBMIT</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 3. CRICKET GAME SCREEN ==================== -->
+    <main id="cricketScreen" class="screen">
+      <!-- Live 3-Dart Turn Tray -->
+      <div class="turn-tray" id="cricketTurnTray">
+        <div class="dart-slot" id="cSlot0"><span class="dart-slot-label">D1</span><span class="dart-slot-val">—</span></div>
+        <div class="dart-slot" id="cSlot1"><span class="dart-slot-label">D2</span><span class="dart-slot-val">—</span></div>
+        <div class="dart-slot" id="cSlot2"><span class="dart-slot-label">D3</span><span class="dart-slot-val">—</span></div>
+        <div class="turn-summary" id="cTurnSummary">
+          <span class="turn-summary-expr" id="cTurnActiveName">Player 1</span>
+          <span class="turn-summary-total" id="cTurnCount">0 / 3</span>
+        </div>
+      </div>
+
+      <div class="cricket-layout">
+        <!-- Cricket Scoreboard Grid -->
+        <div id="cricketBoard" class="cricket-board"></div>
+
+        <!-- Dartsmind-Style Cricket Input Pad -->
+        <div class="cricket-pad">
+          <div class="mult-row">
+            <button type="button" class="mult-btn active-single" id="cMult1" onclick="setCricketMult(1)">Single</button>
+            <button type="button" class="mult-btn" id="cMult2" onclick="setCricketMult(2)">Double</button>
+            <button type="button" class="mult-btn" id="cMult3" onclick="setCricketMult(3)">Treble</button>
+          </div>
+
+          <div class="cricket-num-grid">
+            <button type="button" class="dart-btn" id="cBtn20" onclick="throwCricketDart(20)">20</button>
+            <button type="button" class="dart-btn" id="cBtn19" onclick="throwCricketDart(19)">19</button>
+            <button type="button" class="dart-btn" id="cBtn18" onclick="throwCricketDart(18)">18</button>
+            <button type="button" class="dart-btn" id="cBtn17" onclick="throwCricketDart(17)">17</button>
+            <button type="button" class="dart-btn" id="cBtn16" onclick="throwCricketDart(16)">16</button>
+            <button type="button" class="dart-btn" id="cBtn15" onclick="throwCricketDart(15)">15</button>
+            <button type="button" class="dart-btn bull-btn" id="cBtn25" onclick="throwCricketDart(25, 1, '25')">25<span class="btn-prefix">1 MARK</span></button>
+            <button type="button" class="dart-btn bull-btn" id="cBtnBull" onclick="throwCricketDart(25, 2, 'BULL')">BULL<span class="btn-prefix">2 MARKS</span></button>
+            <button type="button" class="dart-btn miss-btn" onclick="throwCricketDart(0, 1, 'MISS')">MISS<span class="btn-prefix">0</span></button>
+          </div>
+
+          <div class="cricket-actions">
+            <button type="button" class="action-btn undo-btn" onclick="undoLast()">↶ UNDO<span>Last Dart</span></button>
+            <button type="button" class="action-btn next-btn" onclick="cricketNextPlayer()">NEXT →<span>End Turn</span></button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== CONFIRM NEW GAME MODAL ==================== -->
+  <div id="confirmOverlay" class="overlay">
+    <div class="modal">
+      <div class="modal-kicker">Confirm</div>
+      <div class="modal-title">End Match?</div>
+      <div class="modal-sub">Current scores and legs will be reset back to setup.</div>
+      <div class="modal-btns">
+        <button type="button" class="modal-btn" onclick="closeConfirm()">Cancel</button>
+        <button type="button" class="modal-btn danger" onclick="confirmNewGame()">New Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== WIN OVERLAY ==================== -->
+  <div id="winOverlay" class="overlay">
+    <div class="modal">
+      <div class="modal-kicker" id="winKicker">Leg Won</div>
+      <div class="modal-title" id="winTitle">Player 1!</div>
+      <div class="modal-sub" id="winSub">Ready for the next leg?</div>
+      <div class="modal-btns" id="winBtns">
+        <button type="button" class="modal-btn" onclick="confirmNewGame()">New Game</button>
+        <button type="button" class="modal-btn gold" id="winPrimaryBtn" onclick="handleWinContinue()">Next Leg</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // CHECKOUT HINTS TABLE (COMMON DOUBLE-OUT FINISHES <= 170)
+    // =====================================================================
+    const CHECKOUTS = {
+      170: 'T20 T20 BULL', 167: 'T20 T19 BULL', 164: 'T20 T18 BULL', 161: 'T20 T17 BULL',
+      160: 'T20 T20 D20', 158: 'T20 T20 D19', 157: 'T20 T19 D20', 156: 'T20 T20 D18',
+      155: 'T20 T19 D19', 154: 'T20 T18 D20', 153: 'T20 T19 D18', 152: 'T20 T20 D16',
+      151: 'T20 T17 D20', 150: 'T20 T18 D18', 149: 'T20 T19 D16', 148: 'T20 T16 D20',
+      147: 'T20 T17 D18', 146: 'T20 T18 D16', 145: 'T20 T15 D20', 144: 'T20 T20 D12',
+      143: 'T20 T17 D16', 142: 'T20 T14 D20', 141: 'T20 T19 D12', 140: 'T20 T16 D16',
+      139: 'T19 T14 D20', 138: 'T20 T18 D12', 137: 'T19 T16 D16', 136: 'T20 T20 D8',
+      135: 'BULL T17 D17', 134: 'T20 T14 D16', 133: 'T20 T19 D8', 132: 'BULL BULL D16',
+      131: 'T20 T13 D16', 130: 'T20 T20 D5', 129: 'T19 T16 D12', 128: 'T18 T14 D16',
+      127: 'T20 T17 D8', 126: 'T19 T19 D6', 125: '25 T20 D20', 124: 'T20 T16 D8',
+      123: 'T19 T16 D9', 122: 'T18 T20 D4', 121: 'T20 T11 D14', 120: 'T20 20 D20',
+      119: 'T19 T12 D13', 118: 'T20 18 D20', 117: 'T20 17 D20', 116: 'T20 16 D20',
+      115: 'T20 15 D20', 114: 'T20 14 D20', 113: 'T20 13 D20', 112: 'T20 20 D16',
+      111: 'T20 19 D16', 110: 'T20 18 D16', 109: 'T20 17 D16', 108: 'T20 16 D16',
+      107: 'T19 18 D16', 106: 'T20 14 D16', 105: 'T20 13 D16', 104: 'T18 18 D16',
+      103: 'T20 11 D16', 102: 'T20 10 D16', 101: 'T17 10 D20', 100: 'T20 D20',
+      99: 'T19 10 D16', 98: 'T20 D19', 97: 'T19 D20', 96: 'T20 D18', 95: 'T19 D19',
+      94: 'T18 D20', 93: 'T19 D18', 92: 'T20 D16', 91: 'T17 D20', 90: 'T20 D15',
+      89: 'T19 D16', 88: 'T20 D14', 87: 'T17 D18', 86: 'T18 D16', 85: 'T15 D20',
+      84: 'T20 D12', 83: 'T17 D16', 82: 'BULL D16', 81: 'T19 D12', 80: 'T20 D10',
+      79: 'T19 D11', 78: 'T18 D12', 77: 'T19 D10', 76: 'T20 D8', 75: 'T17 D12',
+      74: 'T14 D16', 73: 'T19 D8', 72: 'T16 D12', 71: 'T13 D16', 70: 'T10 D20',
+      69: 'T19 D6', 68: 'T20 D4', 67: 'T17 D8', 66: 'T10 D18', 65: 'T19 D4',
+      64: 'T16 D8', 63: 'T13 D12', 62: 'T10 D16', 61: 'T15 D8', 60: '20 D20',
+      59: '19 D20', 58: '18 D20', 57: '17 D20', 56: '16 D20', 55: '15 D20',
+      54: '14 D20', 53: '13 D20', 52: '20 D16', 51: '19 D16', 50: 'BULL',
+      49: '17 D16', 48: '16 D16', 47: '15 D16', 46: '14 D16', 45: '13 D16',
+      44: '12 D16', 43: '11 D16', 42: '10 D16', 41: '9 D16', 40: 'D20',
+      39: '7 D16', 38: 'D19', 37: '5 D16', 36: 'D18', 35: '3 D16', 34: 'D17',
+      33: '1 D16', 32: 'D16', 31: '15 D8', 30: 'D15', 29: '13 D8', 28: 'D14',
+      27: '11 D8', 26: 'D13', 25: '9 D8', 24: 'D12', 23: '7 D8', 22: 'D11',
+      21: '5 D8', 20: 'D10', 19: '3 D8', 18: 'D9', 17: '1 D8', 16: 'D8',
+      15: '7 D4', 14: 'D7', 13: '5 D4', 12: 'D6', 11: '3 D4', 10: 'D5',
+      9: '1 D4', 8: 'D4', 7: '3 D2', 6: 'D3', 5: '1 D2', 4: 'D2', 3: '1 D1', 2: 'D1'
+    };
+
+    function getCheckoutHint(score, outMode) {
+      if (outMode === 'DOUBLE') return CHECKOUTS[score] || '';
+      if (score >= 1 && score <= 20) return `S${score}`;
+      if (score === 25) return '25';
+      if (score === 50) return 'BULL';
+      return '';
+    }
+
+    // =====================================================================
+    // GLOBAL STATE
+    // =====================================================================
+    const CRICKET_TARGETS = [20, 19, 18, 17, 16, 15, 25]; // 25 = BULL
+    const setup = {
+      mode: 'X01',
+      startScore: 501,
+      outMode: 'DOUBLE',
+      playerCount: 2,
+      names: ['Player 1', 'Player 2', 'Player 3', 'Player 4'],
+      legsToWin: 2,
+      setsToWin: 1
+    };
+
+    let game = null;
+    let undoStack = [];
+    let x01Mult = 1;
+    let cricketMult = 1;
+    let totalBuffer = '';
+    let bannerTimer = null;
+    let advanceTimer = null;
+    let winAction = null;
+
+    // =====================================================================
+    // SETUP HELPERS
+    // =====================================================================
+    function selectByAttr(attr, value) {
+      document.querySelectorAll(`[data-${attr}]`).forEach(el => {
+        el.classList.toggle('selected', String(el.getAttribute(`data-${attr}`)) === String(value));
+      });
+    }
+
+    function setMode(m) {
+      setup.mode = m;
+      selectByAttr('mode', m);
+      document.getElementById('x01OptionsRow').style.display = m === 'X01' ? 'grid' : 'none';
+    }
+
+    function setStartScore(s) { setup.startScore = s; selectByAttr('start', s); }
+    function setOutMode(o) { setup.outMode = o; selectByAttr('out', o); }
+    function setLegsToWin(l) { setup.legsToWin = l; selectByAttr('legs', l); }
+    function setSetsToWin(s) { setup.setsToWin = s; selectByAttr('sets', s); }
+
+    function setPlayerCount(n) {
+      setup.playerCount = n;
+      selectByAttr('players', n);
+      renderNameInputs();
+    }
+
+    function renderNameInputs() {
+      const wrap = document.getElementById('playerNamesGrid');
+      wrap.innerHTML = '';
+      for (let i = 0; i < setup.playerCount; i++) {
+        const div = document.createElement('div');
+        div.className = 'name-input-wrap';
+        const span = document.createElement('span');
+        span.textContent = `P${i + 1}`;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 14;
+        input.value = setup.names[i];
+        input.placeholder = `Player ${i + 1}`;
+        input.oninput = (e) => { setup.names[i] = e.target.value; };
+        div.appendChild(span);
+        div.appendChild(input);
+        wrap.appendChild(div);
+      }
+    }
+
+    // =====================================================================
+    // GAME LIFECYCLE & UNDO
+    // =====================================================================
+    function clearPendingAdvance() {
+      if (advanceTimer) {
+        clearTimeout(advanceTimer);
+        advanceTimer = null;
+      }
+    }
+
+    function snapshot() {
+      undoStack.push(JSON.stringify(game));
+      if (undoStack.length > 150) undoStack.shift();
+    }
+
+    function undoLast() {
+      clearPendingAdvance();
+      if (!undoStack.length) return;
+      game = JSON.parse(undoStack.pop());
+      totalBuffer = '';
+      if (game.mode === 'X01') renderX01();
+      else renderCricket();
+    }
+
+    function startGame() {
+      clearPendingAdvance();
+      const players = [];
+      for (let i = 0; i < setup.playerCount; i++) {
+        players.push({
+          name: (setup.names[i] || '').trim() || `Player ${i + 1}`,
+          score: setup.mode === 'X01' ? setup.startScore : 0,
+          legs: 0,
+          sets: 0,
+          last: '-',
+          totalScored: 0,
+          dartsThrown: 0,
+          marks: { 20: 0, 19: 0, 18: 0, 17: 0, 16: 0, 15: 0, 25: 0 }
+        });
+      }
+
+      game = {
+        mode: setup.mode,
+        startScore: setup.startScore,
+        outMode: setup.outMode,
+        legsToWin: setup.legsToWin,
+        setsToWin: setup.setsToWin,
+        players,
+        activeIndex: 0,
+        legStarter: 0,
+        turnDarts: [],
+        turnStartScore: setup.startScore,
+        turnBusted: false
+      };
+
+      undoStack = [];
+      x01Mult = 1;
+      cricketMult = 1;
+      totalBuffer = '';
+
+      document.getElementById('setupScreen').classList.remove('active');
+      document.getElementById('gameTopbar').style.display = 'flex';
+      document.getElementById('x01Screen').classList.toggle('active', game.mode === 'X01');
+      document.getElementById('cricketScreen').classList.toggle('active', game.mode === 'CRICKET');
+
+      document.getElementById('modeBadge').textContent = game.mode === 'X01'
+        ? `${game.startScore} • ${game.outMode === 'DOUBLE' ? 'DO' : 'SO'}`
+        : 'CRICKET';
+
+      document.getElementById('matchMetaBadge').textContent =
+        `${game.legsToWin} Leg${game.legsToWin > 1 ? 's' : ''} • ${game.setsToWin} Set${game.setsToWin > 1 ? 's' : ''}`;
+
+      document.getElementById('x01InputToggle').classList.toggle('show', game.mode === 'X01');
+
+      if (game.mode === 'X01') {
+        setX01InputMode('DART');
+        buildX01NumberGrid();
+        setX01Mult(1);
+        renderX01();
+      } else {
+        setCricketMult(1);
+        renderCricket();
+      }
+    }
+
+    function advanceToNextPlayer() {
+      const p = game.players[game.activeIndex];
+      if (game.mode === 'X01' && game.turnDarts.length > 0 && !game.turnBusted) {
+        p.last = game.turnDarts.reduce((acc, d) => acc + d.value, 0);
+      }
+      game.activeIndex = (game.activeIndex + 1) % game.players.length;
+      game.turnDarts = [];
+      game.turnBusted = false;
+      game.turnStartScore = game.players[game.activeIndex].score;
+    }
+
+    function resetForNextLeg(resetLegs) {
+      clearPendingAdvance();
+      game.legStarter = (game.legStarter + 1) % game.players.length;
+      game.activeIndex = game.legStarter;
+      game.players.forEach(p => {
+        p.score = game.mode === 'X01' ? game.startScore : 0;
+        p.last = '-';
+        p.totalScored = 0;
+        p.dartsThrown = 0;
+        p.marks = { 20: 0, 19: 0, 18: 0, 17: 0, 16: 0, 15: 0, 25: 0 };
+        if (resetLegs) p.legs = 0;
+      });
+      game.turnDarts = [];
+      game.turnBusted = false;
+      game.turnStartScore = game.startScore;
+      undoStack = [];
+      totalBuffer = '';
+      if (game.mode === 'X01') {
+        setX01Mult(1);
+        renderX01();
+      } else {
+        setCricketMult(1);
+        renderCricket();
+      }
+    }
+
+    // =====================================================================
+    // X01: DART-BY-DART & OPTIONAL TOTAL NUMPAD
+    // =====================================================================
+    function setX01InputMode(mode) {
+      document.getElementById('pillDart').classList.toggle('active', mode === 'DART');
+      document.getElementById('pillTotal').classList.toggle('active', mode === 'TOTAL');
+      document.getElementById('x01DartPad').style.display = mode === 'DART' ? 'flex' : 'none';
+      document.getElementById('x01TotalPad').classList.toggle('active', mode === 'TOTAL');
+      document.getElementById('x01TurnTray').style.display = mode === 'DART' ? 'grid' : 'none';
+    }
+
+    function setX01Mult(m) {
+      x01Mult = m;
+      document.getElementById('x01Mult1').className = 'mult-btn' + (m === 1 ? ' active-single' : '');
+      document.getElementById('x01Mult2').className = 'mult-btn' + (m === 2 ? ' active-double' : '');
+      document.getElementById('x01Mult3').className = 'mult-btn' + (m === 3 ? ' active-triple' : '');
+      document.getElementById('x01Btn25').disabled = (m === 3);
+      document.getElementById('x01BtnBull').disabled = (m === 3);
+
+      const prefix = m === 2 ? 'D' : m === 3 ? 'T' : '';
+      for (let n = 1; n <= 20; n++) {
+        const btn = document.getElementById(`x01Num${n}`);
+        if (!btn) continue;
+        btn.className = 'dart-btn' + (m === 2 ? ' mult-d' : m === 3 ? ' mult-t' : '');
+        btn.innerHTML = prefix ? `<span class="btn-prefix">${prefix}</span>${n}` : `${n}`;
+      }
+    }
+
+    function buildX01NumberGrid() {
+      const grid = document.getElementById('x01NumberGrid');
+      grid.innerHTML = '';
+      for (let n = 20; n >= 1; n--) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `x01Num${n}`;
+        btn.className = 'dart-btn';
+        btn.textContent = String(n);
+        btn.onclick = () => throwX01Dart(n, x01Mult);
+        grid.appendChild(btn);
+      }
+    }
+
+    function throwX01Dart(base, mult, customLabel) {
+      if (!game || game.mode !== 'X01' || game.turnBusted) return;
+      if (game.turnDarts.length >= 3) return;
+      if (base === 25 && mult === 3) return;
+
+      clearPendingAdvance();
+      snapshot();
+
+      const p = game.players[game.activeIndex];
+      const value = base * mult;
+      const prefix = base === 0 ? '' : (base === 25 ? (mult === 2 ? 'BULL' : '25') : (mult === 2 ? 'D' : mult === 3 ? 'T' : 'S'));
+      const label = customLabel || (base === 0 ? 'MISS' : base === 25 ? prefix : `${prefix}${base}`);
+
+      const isDouble = (mult === 2);
+      const nextScore = p.score - value;
+
+      const bustBelowZero = nextScore < 0;
+      const bustOneDO = (game.outMode === 'DOUBLE' && nextScore === 1);
+      const bustNoDoubleOut = (game.outMode === 'DOUBLE' && nextScore === 0 && !isDouble);
+
+      if (bustBelowZero || bustOneDO || bustNoDoubleOut) {
+        game.turnDarts.push({ label: 'BUST', value: 0, mult, base, isBust: true });
+        game.turnBusted = true;
+        p.score = game.turnStartScore;
+        p.last = 'BUST';
+        p.dartsThrown += 1;
+        setX01Mult(1);
+        renderX01();
+        advanceTimer = setTimeout(() => {
+          advanceToNextPlayer();
+          renderX01();
+        }, 900);
+        return;
+      }
+
+      game.turnDarts.push({ label, value, mult, base, isBust: false });
+      p.score = nextScore;
+      p.totalScored += value;
+      p.dartsThrown += 1;
+      setX01Mult(1);
+
+      if (p.score === 0) {
+        p.last = game.turnDarts.reduce((acc, d) => acc + d.value, 0);
+        p.legs += 1;
+        renderX01();
+        handleLegWin(p);
+        return;
+      }
+
+      renderX01();
+
+      if (game.turnDarts.length >= 3) {
+        advanceTimer = setTimeout(() => {
+          advanceToNextPlayer();
+          renderX01();
+        }, 650);
+      }
+    }
+
+    function x01CommitTurnEarly() {
+      if (!game || game.mode !== 'X01') return;
+      clearPendingAdvance();
+      snapshot();
+      advanceToNextPlayer();
+      setX01Mult(1);
+      renderX01();
+    }
+
+    function handleLegWin(p) {
+      if (p.legs >= game.legsToWin) {
+        p.sets += 1;
+        if (p.sets >= game.setsToWin) {
+          openWinModal('Match Winner!', p.name, `Game shot and the match (${p.sets} set${p.sets > 1 ? 's' : ''})!`, 'Rematch', () => {
+            startGame();
+          });
+        } else {
+          openWinModal('Set Winner!', p.name, `${p.name} takes the set (${p.sets} / ${game.setsToWin})!`, 'Next Set', () => {
+            resetForNextLeg(true);
+          });
+        }
+      } else {
+        openWinModal('Leg Shot!', p.name, `${p.name} leads legs (${p.legs} / ${game.legsToWin})`, 'Next Leg', () => {
+          resetForNextLeg(false);
+        });
+      }
+    }
+
+    // Optional Total Numpad Functions
+    function pressDigit(d) {
+      if (totalBuffer.length >= 3) return;
+      const next = totalBuffer === '0' ? d : totalBuffer + d;
+      if (parseInt(next, 10) > 180) {
+        showTotalBanner('MAX IS 180', true);
+        return;
+      }
+      totalBuffer = next;
+      clearTotalBanner();
+      document.getElementById('totalVal').textContent = totalBuffer;
+    }
+
+    function clearTotalInput() {
+      totalBuffer = '';
+      clearTotalBanner();
+      document.getElementById('totalVal').textContent = '0';
+    }
+
+    function submitTypedTotal() {
+      const val = totalBuffer === '' ? 0 : parseInt(totalBuffer, 10);
+      submitX01Total(val);
+    }
+
+    function submitX01Total(val) {
+      if (!game || game.mode !== 'X01') return;
+      clearPendingAdvance();
+      if (isNaN(val) || val < 0 || val > 180) {
+        showTotalBanner('ENTER 0 – 180', true);
+        return;
+      }
+      snapshot();
+      const p = game.players[game.activeIndex];
+      const nextScore = p.score - val;
+      if (nextScore < 0 || (game.outMode === 'DOUBLE' && nextScore === 1)) {
+        p.last = 'BUST';
+        p.dartsThrown += 3;
+        totalBuffer = '';
+        showTotalBanner(`BUST! Stays on ${p.score}`, true);
+        game.activeIndex = (game.activeIndex + 1) % game.players.length;
+        game.turnDarts = [];
+        game.turnBusted = false;
+        game.turnStartScore = game.players[game.activeIndex].score;
+        renderX01();
+        return;
+      }
+      p.score = nextScore;
+      p.last = val;
+      p.totalScored += val;
+      p.dartsThrown += 3;
+      totalBuffer = '';
+      document.getElementById('totalVal').textContent = '0';
+
+      if (p.score === 0) {
+        p.legs += 1;
+        renderX01();
+        handleLegWin(p);
+        return;
+      }
+
+      game.activeIndex = (game.activeIndex + 1) % game.players.length;
+      game.turnDarts = [];
+      game.turnBusted = false;
+      game.turnStartScore = game.players[game.activeIndex].score;
+      renderX01();
+    }
+
+    function showTotalBanner(msg, isBust) {
+      document.getElementById('totalBanner').textContent = msg;
+      document.getElementById('totalDisplay').classList.toggle('bust', Boolean(isBust));
+      if (bannerTimer) clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(clearTotalBanner, 1800);
+    }
+
+    function clearTotalBanner() {
+      document.getElementById('totalBanner').textContent = '';
+      document.getElementById('totalDisplay').classList.remove('bust');
+    }
+
+    function renderX01() {
+      const strip = document.getElementById('x01PlayersStrip');
+      strip.className = `x01-players-strip p${game.players.length}`;
+      strip.innerHTML = '';
+
+      game.players.forEach((p, idx) => {
+        const avg = p.dartsThrown > 0 ? Math.round((p.totalScored / p.dartsThrown) * 3) : 0;
+        const hint = idx === game.activeIndex ? getCheckoutHint(p.score, game.outMode) : '';
+        const card = document.createElement('div');
+        card.className = 'p-card' + (idx === game.activeIndex ? ' active' : '');
+        card.onclick = () => {
+          clearPendingAdvance();
+          game.activeIndex = idx;
+          game.turnDarts = [];
+          game.turnBusted = false;
+          game.turnStartScore = game.players[idx].score;
+          renderX01();
+        };
+        card.innerHTML = `
+          <div class="p-name">${escapeHtml(p.name)}</div>
+          <div class="p-score">${p.score}</div>
+          <div class="checkout-hint ${hint ? '' : 'empty'}">${hint || '&nbsp;'}</div>
+          <div class="p-meta">
+            <span class="pill">AVG ${avg}</span>
+            <span class="pill">LAST ${p.last}</span>
+            <span class="pill">L ${p.legs}/${game.legsToWin}</span>
+            <span class="pill">S ${p.sets}/${game.setsToWin}</span>
+          </div>
+        `;
+        strip.appendChild(card);
+      });
+
+      for (let i = 0; i < 3; i++) {
+        const slot = document.getElementById(`x01Slot${i}`);
+        const d = game.turnDarts[i];
+        slot.className = 'dart-slot' + (d ? (d.isBust ? ' bust' : ' filled') : '');
+        slot.innerHTML = `<span class="dart-slot-label">D${i + 1}</span><span class="dart-slot-val">${d ? d.label : '—'}</span>`;
+      }
+
+      const summary = document.getElementById('x01TurnSummary');
+      const exprEl = document.getElementById('x01TurnExpr');
+      const totEl = document.getElementById('x01TurnTotal');
+      summary.className = 'turn-summary' + (game.turnBusted ? ' bust' : '');
+
+      if (game.turnBusted) {
+        exprEl.textContent = `Reverted to ${game.turnStartScore}`;
+        totEl.textContent = 'BUST';
+      } else if (game.turnDarts.length === 0) {
+        exprEl.textContent = `${game.players[game.activeIndex].name} to throw`;
+        totEl.textContent = '0';
+      } else {
+        const sum = game.turnDarts.reduce((a, d) => a + d.value, 0);
+        exprEl.textContent = game.turnDarts.map(d => d.label).join(' + ');
+        totEl.textContent = `= ${sum}`;
+      }
+
+      const active = game.players[game.activeIndex];
+      document.getElementById('totalPrompt').textContent = `${active.name} — Rem ${active.score}`;
+    }
+
+    // =====================================================================
+    // CRICKET: DART-BY-DART & DIRECT GRID TAP
+    // =====================================================================
+    function setCricketMult(m) {
+      cricketMult = m;
+      document.getElementById('cMult1').className = 'mult-btn' + (m === 1 ? ' active-single' : '');
+      document.getElementById('cMult2').className = 'mult-btn' + (m === 2 ? ' active-double' : '');
+      document.getElementById('cMult3').className = 'mult-btn' + (m === 3 ? ' active-triple' : '');
+      document.getElementById('cBtn25').disabled = (m === 3);
+      document.getElementById('cBtnBull').disabled = (m === 3);
+
+      const prefix = m === 2 ? 'D' : m === 3 ? 'T' : '';
+      [20, 19, 18, 17, 16, 15].forEach(n => {
+        const btn = document.getElementById(`cBtn${n}`);
+        if (!btn) return;
+        btn.className = 'dart-btn' + (m === 2 ? ' mult-d' : m === 3 ? ' mult-t' : '');
+        btn.innerHTML = prefix ? `<span class="btn-prefix">${prefix}</span>${n}` : `${n}`;
+      });
+    }
+
+    function formatMark(m) {
+      if (m <= 0) return '';
+      if (m === 1) return '/';
+      if (m === 2) return 'X';
+      return '⊗';
+    }
+
+    function isTargetClosedByAll(t) {
+      return game.players.length > 1 && game.players.every(p => p.marks[t] >= 3);
+    }
+
+    function applyCricketMarks(playerIdx, target, marksToAdd) {
+      const p = game.players[playerIdx];
+      const closedByAll = isTargetClosedByAll(target);
+      const current = p.marks[target];
+      if (current < 3) {
+        const needed = 3 - current;
+        const applied = Math.min(needed, marksToAdd);
+        p.marks[target] += applied;
+        const overflow = marksToAdd - applied;
+        if (overflow > 0 && !closedByAll && game.players.length > 1) {
+          p.score += overflow * target;
+        }
+      } else if (!closedByAll && game.players.length > 1) {
+        p.score += marksToAdd * target;
+      }
+    }
+
+    function throwCricketDart(target, forcedMarks, customLabel) {
+      if (!game || game.mode !== 'CRICKET') return;
+      if (game.turnDarts.length >= 3) return;
+
+      clearPendingAdvance();
+      snapshot();
+
+      const mult = forcedMarks !== undefined ? forcedMarks : cricketMult;
+      const label = customLabel || (target === 0 ? 'MISS' : `${mult === 2 ? 'D' : mult === 3 ? 'T' : 'S'}${target}`);
+
+      if (target > 0) {
+        applyCricketMarks(game.activeIndex, target, mult);
+      }
+
+      game.turnDarts.push({ label, value: target === 0 ? 0 : mult });
+      setCricketMult(1);
+      renderCricket();
+
+      if (checkCricketWin(game.activeIndex)) return;
+
+      if (game.turnDarts.length >= 3) {
+        advanceTimer = setTimeout(() => {
+          advanceToNextPlayer();
+          renderCricket();
+        }, 650);
+      }
+    }
+
+    function cricketTapCell(playerIdx, target) {
+      if (!game || game.mode !== 'CRICKET') return;
+      clearPendingAdvance();
+      snapshot();
+      game.activeIndex = playerIdx;
+      applyCricketMarks(playerIdx, target, 1);
+      renderCricket();
+      checkCricketWin(playerIdx);
+    }
+
+    function cricketNextPlayer() {
+      if (!game || game.mode !== 'CRICKET') return;
+      clearPendingAdvance();
+      snapshot();
+      advanceToNextPlayer();
+      setCricketMult(1);
+      renderCricket();
+    }
+
+    function checkCricketWin(idx) {
+      const p = game.players[idx];
+      const allClosed = CRICKET_TARGETS.every(t => p.marks[t] >= 3);
+      if (!allClosed) return false;
+      const maxPts = Math.max(...game.players.map(x => x.score));
+      if (p.score < maxPts) return false;
+
+      p.legs += 1;
+      if (p.legs >= game.legsToWin) {
+        p.sets += 1;
+        if (p.sets >= game.setsToWin) {
+          openWinModal('Cricket Champion!', p.name, `All closed with ${p.score} points!`, 'Rematch', () => {
+            startGame();
+          });
+        } else {
+          openWinModal('Set Winner!', p.name, `${p.name} takes the set (${p.score} pts)!`, 'Next Set', () => {
+            resetForNextLeg(true);
+          });
+        }
+      } else {
+        openWinModal('Leg Won!', p.name, `All closed with ${p.score} points!`, 'Next Leg', () => {
+          resetForNextLeg(false);
+        });
+      }
+      return true;
+    }
+
+    function renderCricket() {
+      const board = document.getElementById('cricketBoard');
+      const pClass = `p${game.players.length}`;
+      board.innerHTML = '';
+
+      const head = document.createElement('div');
+      head.className = `c-row ${pClass}`;
+      head.innerHTML = `<div class="c-header-cell" style="color:var(--gold);cursor:default;">#</div>`;
+      game.players.forEach((p, idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'c-header-cell' + (idx === game.activeIndex ? ' active' : '');
+        cell.innerHTML = `${escapeHtml(p.name)}<span style="font-size:10px;color:var(--gold);margin-top:1px;">L${p.legs}/${game.legsToWin} · S${p.sets}/${game.setsToWin}</span>`;
+        cell.onclick = () => {
+          clearPendingAdvance();
+          game.activeIndex = idx;
+          game.turnDarts = [];
+          renderCricket();
+        };
+        head.appendChild(cell);
+      });
+      board.appendChild(head);
+
+      CRICKET_TARGETS.forEach(t => {
+        const dead = isTargetClosedByAll(t);
+        const row = document.createElement('div');
+        row.className = `c-row ${pClass}`;
+
+        const lbl = document.createElement('div');
+        lbl.className = 'c-target' + (dead ? ' dead' : '');
+        lbl.textContent = t === 25 ? 'BULL' : String(t);
+        row.appendChild(lbl);
+
+        game.players.forEach((p, idx) => {
+          const m = p.marks[t];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'c-cell'
+            + (idx === game.activeIndex ? ' active-col' : '')
+            + (m >= 3 ? ' closed' : '')
+            + (dead ? ' dead' : '');
+          btn.textContent = formatMark(m);
+          btn.onclick = () => cricketTapCell(idx, t);
+          row.appendChild(btn);
+        });
+        board.appendChild(row);
+      });
+
+      const ptsRow = document.createElement('div');
+      ptsRow.className = `c-row ${pClass}`;
+      ptsRow.innerHTML = `<div class="c-pts-label">PTS</div>`;
+      game.players.forEach((p, idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'c-pts-val' + (idx === game.activeIndex ? ' active-col' : '');
+        cell.textContent = p.score;
+        ptsRow.appendChild(cell);
+      });
+      board.appendChild(ptsRow);
+
+      for (let i = 0; i < 3; i++) {
+        const slot = document.getElementById(`cSlot${i}`);
+        const d = game.turnDarts[i];
+        slot.className = 'dart-slot' + (d ? ' filled' : '');
+        slot.innerHTML = `<span class="dart-slot-label">D${i + 1}</span><span class="dart-slot-val">${d ? d.label : '—'}</span>`;
+      }
+      document.getElementById('cTurnActiveName').textContent = game.players[game.activeIndex].name;
+      document.getElementById('cTurnCount').textContent = `${game.turnDarts.length} / 3`;
+    }
+
+    // =====================================================================
+    // MODALS & UTILS
+    // =====================================================================
+    function askNewGame() { document.getElementById('confirmOverlay').classList.add('show'); }
+    function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('show'); }
+
+    function confirmNewGame() {
+      clearPendingAdvance();
+      closeConfirm();
+      document.getElementById('winOverlay').classList.remove('show');
+      document.getElementById('x01Screen').classList.remove('active');
+      document.getElementById('cricketScreen').classList.remove('active');
+      document.getElementById('gameTopbar').style.display = 'none';
+      document.getElementById('setupScreen').classList.add('active');
+      game = null;
+      undoStack = [];
+      totalBuffer = '';
+    }
+
+    function openWinModal(kicker, title, sub, btnLabel, action) {
+      document.getElementById('winKicker').textContent = kicker;
+      document.getElementById('winTitle').textContent = title;
+      document.getElementById('winSub').textContent = sub;
+      document.getElementById('winPrimaryBtn').textContent = btnLabel;
+      winAction = action;
+      document.getElementById('winOverlay').classList.add('show');
+    }
+
+    function handleWinContinue() {
+      document.getElementById('winOverlay').classList.remove('show');
+      if (typeof winAction === 'function') {
+        const fn = winAction;
+        winAction = null;
+        fn();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    renderNameInputs();
+  </script>
+</body>
+</html>
